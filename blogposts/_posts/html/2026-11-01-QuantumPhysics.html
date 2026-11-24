@@ -88,33 +88,6 @@
     width: 100%;
     accent-color: var(--qh-teal);
   }
-  .quantum-history-widget .qh-readout {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    margin-top: 16px;
-  }
-  .quantum-history-widget .qh-metric {
-    min-width: 0;
-    padding: 11px 12px;
-    background: #f4f8f9;
-    border-radius: 7px;
-  }
-  .quantum-history-widget .qh-metric span {
-    display: block;
-    color: var(--qh-dim);
-    font-size: 10px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-  .quantum-history-widget .qh-metric strong {
-    display: block;
-    margin-top: 3px;
-    color: var(--qh-ink);
-    font-size: 14px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
   .quantum-history-widget .qh-caption {
     margin: 14px 0 0;
     color: var(--qh-dim);
@@ -165,7 +138,6 @@
   }
   .quantum-history-widget:not(.qh-js-ready) .qh-canvas-scroll,
   .quantum-history-widget:not(.qh-js-ready) .qh-controls,
-  .quantum-history-widget:not(.qh-js-ready) .qh-readout,
   .quantum-history-widget:not(.qh-js-ready) .qh-stagebar,
   .quantum-history-widget.qh-js-ready .qh-noscript {
     display: none;
@@ -174,8 +146,7 @@
     .quantum-history-widget .qh-body {
       padding: 16px;
     }
-    .quantum-history-widget .qh-controls,
-    .quantum-history-widget .qh-readout {
+    .quantum-history-widget .qh-controls {
       grid-template-columns: 1fr;
     }
   }
@@ -192,7 +163,7 @@
 
 <div id="qh-cavity-modes" class="quantum-history-widget" role="group" aria-labelledby="qh-cavity-title">
   <div class="qh-head">
-    <h4 id="qh-cavity-title" class="qh-title">From a standing wave to the density of modes</h4>
+    <h4 id="qh-cavity-title" class="qh-title">Widget 1 — From a standing wave to the density of modes</h4>
     <span class="qh-kicker">Six stages: reflection, modes, counting, equipartition, failure</span>
   </div>
   <div class="qh-body">
@@ -661,180 +632,10 @@
 })();
 </script>
 
-{% elsif include.widget == "uv-catastrophe" %}
-<div id="qh-uv-catastrophe" class="quantum-history-widget" role="group" aria-labelledby="qh-uv-title">
-  <div class="qh-head">
-    <h4 id="qh-uv-title" class="qh-title">The ultraviolet catastrophe is a cubic divergence</h4>
-    <span class="qh-kicker">Move the temporary high-frequency cutoff</span>
-  </div>
-  <div class="qh-body">
-    <p class="qh-noscript">This interactive comparison requires JavaScript. The surrounding article contains the complete derivation.</p>
-    <div class="qh-canvas-scroll" style="--qh-canvas-min:640px">
-      <canvas width="920" height="430" role="img" aria-label="Comparison of the Rayleigh-Jeans spectrum, which grows quadratically, and the Planck spectrum, which falls at high frequency."></canvas>
-    </div>
-    <div class="qh-controls">
-      <label>
-        <span>Cutoff \(x_\Lambda=h\Lambda/k_BT\) <output data-cutoff-output>5.0</output></span>
-        <input data-cutoff type="range" min="0.8" max="10" step="0.1" value="5" aria-label="Dimensionless high-frequency cutoff">
-      </label>
-      <label>
-        <span>Plot range \(x_{\max}\) <output data-range-output>10</output></span>
-        <input data-range type="range" min="6" max="14" step="1" value="10" aria-label="Maximum dimensionless frequency shown">
-      </label>
-    </div>
-    <div class="qh-readout" aria-live="polite">
-      <div class="qh-metric"><span>Classical integral</span><strong data-rj-integral>\(x_\Lambda^3/3=41.67\)</strong></div>
-      <div class="qh-metric"><span>Planck integral</span><strong data-planck-integral>approximately 4.90</strong></div>
-      <div class="qh-metric"><span>Classical growth</span><strong data-growth>doubling cutoff multiplies energy by 8</strong></div>
-    </div>
-    <p class="qh-caption">The horizontal coordinate is \(x=h\nu/k_BT\). The normalisation is dimensionless so the shapes are easy to compare: Rayleigh-Jeans grows as \(x^2\), while Planck's spectrum is \(x^3/(e^x-1)\). Only the classical area keeps growing without limit.</p>
-  </div>
-</div>
-
-<script>
-(() => {
-  const root = document.getElementById("qh-uv-catastrophe");
-  if (!root) return;
-  root.classList.add("qh-js-ready");
-
-  const canvas = root.querySelector("canvas");
-  const context = canvas.getContext("2d");
-  const cutoffInput = root.querySelector("[data-cutoff]");
-  const rangeInput = root.querySelector("[data-range]");
-  const cutoffOutput = root.querySelector("[data-cutoff-output]");
-  const rangeOutput = root.querySelector("[data-range-output]");
-  const rjIntegralOutput = root.querySelector("[data-rj-integral]");
-  const planckIntegralOutput = root.querySelector("[data-planck-integral]");
-  const growthOutput = root.querySelector("[data-growth]");
-  let size = { width: 920, height: 430 };
-
-  function fitCanvas() {
-    const width = canvas.clientWidth || 640;
-    const height = width * 430 / 920;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    canvas.style.height = `${height}px`;
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    size = { width, height };
-  }
-
-  function planck(x) {
-    if (x < 1e-5) return x * x;
-    return x ** 3 / Math.expm1(x);
-  }
-
-  function integratePlanck(limit) {
-    const steps = 1200;
-    const dx = limit / steps;
-    let sum = 0;
-    for (let index = 0; index <= steps; index += 1) {
-      const x = index * dx;
-      const weight = index === 0 || index === steps ? 1 : index % 2 === 0 ? 2 : 4;
-      sum += weight * planck(x);
-    }
-    return sum * dx / 3;
-  }
-
-  function line(x1, y1, x2, y2, color, width = 1, dash = []) {
-    context.beginPath();
-    context.setLineDash(dash);
-    context.moveTo(x1, y1);
-    context.lineTo(x2, y2);
-    context.strokeStyle = color;
-    context.lineWidth = width;
-    context.stroke();
-    context.setLineDash([]);
-  }
-
-  function text(value, x, y, color = "#647783", align = "left", font = "12px Helvetica Neue, Arial") {
-    context.fillStyle = color;
-    context.textAlign = align;
-    context.textBaseline = "middle";
-    context.font = font;
-    context.fillText(value, x, y);
-  }
-
-  function drawCurve(plot, xMax, yMax, fn, color, width) {
-    context.beginPath();
-    const steps = 300;
-    for (let index = 0; index <= steps; index += 1) {
-      const xValue = xMax * index / steps;
-      const yValue = Math.min(fn(xValue), yMax * 1.05);
-      const x = plot.x + xValue / xMax * plot.width;
-      const y = plot.y + plot.height - yValue / yMax * plot.height;
-      if (index === 0) context.moveTo(x, y);
-      else context.lineTo(x, y);
-    }
-    context.strokeStyle = color;
-    context.lineWidth = width;
-    context.stroke();
-  }
-
-  function draw() {
-    fitCanvas();
-    const { width, height } = size;
-    const cutoff = Number(cutoffInput.value);
-    const xMax = Number(rangeInput.value);
-    const plot = { x: 62, y: 42, width: width - 94, height: height - 92 };
-    const yMax = Math.max(10, xMax * 1.35);
-
-    context.clearRect(0, 0, width, height);
-    context.fillStyle = "#ffffff";
-    context.fillRect(plot.x, plot.y, plot.width, plot.height);
-    context.strokeStyle = "#dce5e9";
-    context.strokeRect(plot.x, plot.y, plot.width, plot.height);
-
-    const cutoffX = plot.x + Math.min(cutoff, xMax) / xMax * plot.width;
-    context.fillStyle = "rgba(20, 127, 122, 0.08)";
-    context.fillRect(plot.x, plot.y, cutoffX - plot.x, plot.height);
-
-    for (let tick = 0; tick <= xMax; tick += 2) {
-      const x = plot.x + tick / xMax * plot.width;
-      line(x, plot.y + plot.height, x, plot.y + plot.height + 5, "#8799a3");
-      text(String(tick), x, plot.y + plot.height + 17, "#647783", "center", "10px Helvetica Neue, Arial");
-    }
-    for (let tick = 0; tick <= yMax; tick += 5) {
-      const y = plot.y + plot.height - tick / yMax * plot.height;
-      line(plot.x - 5, y, plot.x, y, "#8799a3");
-      text(String(tick), plot.x - 9, y, "#647783", "right", "10px Helvetica Neue, Arial");
-    }
-
-    line(plot.x, plot.y + plot.height, plot.x + plot.width, plot.y + plot.height, "#8799a3", 1.2);
-    line(plot.x, plot.y, plot.x, plot.y + plot.height, "#8799a3", 1.2);
-    drawCurve(plot, xMax, yMax, x => x * x, "#a96100", 3);
-    drawCurve(plot, xMax, yMax, planck, "#147f7a", 3);
-    line(cutoffX, plot.y, cutoffX, plot.y + plot.height, "#7153b8", 2, [5, 4]);
-
-    text("Rayleigh-Jeans  ∝ x²", plot.x + plot.width * 0.73, plot.y + 22, "#a96100", "center", "600 12px Helvetica Neue, Arial");
-    text("Planck  ∝ x³/(eˣ-1)", plot.x + plot.width * 0.33, plot.y + plot.height * 0.54, "#147f7a", "center", "600 12px Helvetica Neue, Arial");
-    text("cutoff", cutoffX, plot.y + 15, "#7153b8", "center", "600 11px Helvetica Neue, Arial");
-    text("dimensionless frequency  x = hν/kBT", plot.x + plot.width / 2, height - 16, "#647783", "center");
-    text("spectral density", 15, plot.y + plot.height / 2, "#647783", "center");
-
-    const classicalIntegral = cutoff ** 3 / 3;
-    const quantumIntegral = integratePlanck(cutoff);
-    cutoffOutput.value = cutoff.toFixed(1);
-    rangeOutput.value = String(xMax);
-    rjIntegralOutput.textContent = `xΛ³/3 = ${classicalIntegral.toFixed(2)}`;
-    planckIntegralOutput.textContent = `approximately ${quantumIntegral.toFixed(2)} of ${Math.PI ** 4 / 15 < 10 ? (Math.PI ** 4 / 15).toFixed(2) : "6.49"}`;
-    growthOutput.textContent = cutoff < 7
-      ? "doubling the cutoff multiplies it by 8"
-      : "still proportional to the cutoff cubed";
-  }
-
-  cutoffInput.addEventListener("input", draw);
-  rangeInput.addEventListener("input", draw);
-  window.addEventListener("resize", draw);
-  if (window.ResizeObserver) new ResizeObserver(draw).observe(root);
-  draw();
-})();
-</script>
-
 {% elsif include.widget == "planck-quantization" %}
 <div id="qh-planck-quantization" class="quantum-history-widget" role="group" aria-labelledby="qh-planck-title">
   <div class="qh-head">
-    <h4 id="qh-planck-title" class="qh-title">Starving the high-frequency modes</h4>
+    <h4 id="qh-planck-title" class="qh-title">Widget 3 — Starving the high-frequency modes</h4>
     <span class="qh-kicker">Four stages: data, classical failure, quantization, occupancy</span>
   </div>
   <div class="qh-body">
@@ -1129,6 +930,676 @@
   window.addEventListener("resize", resize);
   if (window.ResizeObserver) new ResizeObserver(resize).observe(root.querySelector(".qh-canvas-scroll"));
   setStage(0);
+})();
+</script>
+{% elsif include.widget == "planck-packets" %}
+<style>
+  .pp-widget {
+    --pp-ink: #253e49;
+    --pp-muted: #607983;
+    --pp-teal: #147d78;
+    --pp-red: #df625c;
+    margin: 32px 0;
+    overflow: hidden;
+    border: 1px solid #d8e5e8;
+    border-radius: 16px;
+    background: #fff;
+    color: var(--pp-ink);
+    box-shadow: 0 16px 44px rgba(32, 70, 77, 0.07);
+    font: 400 14px/1.55 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    text-align: left;
+  }
+  .pp-widget, .pp-widget * { box-sizing: border-box; }
+  .pp-widget .pp-header { padding: 24px 26px 18px; }
+  .pp-widget .pp-eyebrow {
+    margin-bottom: 7px;
+    color: var(--pp-teal);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .pp-widget .pp-title {
+    margin: 0 0 8px;
+    color: var(--pp-ink);
+    font: 600 23px/1.25 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    letter-spacing: -0.025em;
+    text-transform: none;
+  }
+  .pp-widget p { margin: 0; text-align: left; }
+  .pp-widget .pp-intro { max-width: 650px; color: var(--pp-muted); font-size: 13px; }
+  .pp-widget .pp-interactive { display: none; }
+  .pp-widget.pp-ready .pp-interactive { display: block; }
+  .pp-widget.pp-ready .pp-fallback { display: none; }
+  .pp-widget .pp-fallback { padding: 0 26px 24px; color: var(--pp-muted); }
+  .pp-widget [hidden] { display: none !important; }
+  .pp-widget .pp-guide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 18px;
+    padding: 17px 24px;
+    border-top: 1px solid #e6eef0;
+    background: #f7faf9;
+  }
+  .pp-widget .pp-step-count { display: block; margin-bottom: 4px; color: var(--pp-teal); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .pp-widget .pp-step-title { display: block; color: var(--pp-ink); font-size: 15px; font-weight: 600; }
+  .pp-widget .pp-step-hint { margin-top: 5px; max-width: 670px; color: #49626d; font-size: 12px; }
+  .pp-widget .pp-step-nav { display: flex; gap: 7px; }
+  .pp-widget .pp-attention { outline: 2px solid #d5a35e; outline-offset: 4px; border-radius: 6px; }
+  .pp-widget .pp-allocation li.pp-attention { outline-offset: 0; border-color: #d5a35e; background: #fff7e8; }
+  .pp-widget .pp-scene {
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid #e6eef0;
+    border-bottom: 1px solid #e6eef0;
+    background: radial-gradient(ellipse at 50% 35%, #fff 0%, #f3f8f8 75%);
+  }
+  .pp-widget .pp-scene-header {
+    position: absolute;
+    inset: 16px 22px auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+    font-size: 11px;
+  }
+  .pp-widget .pp-mode {
+    padding: 4px 10px;
+    border: 1px solid #d8e7e7;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--pp-teal);
+    font-weight: 600;
+  }
+  .pp-widget .pp-legend { display: flex; align-items: center; gap: 7px; color: var(--pp-muted); }
+  .pp-widget .pp-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pp-red); }
+  .pp-widget canvas {
+    display: block;
+    width: 100%;
+    height: clamp(330px, 49vw, 490px);
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  .pp-widget canvas:active { cursor: grabbing; }
+  .pp-widget .pp-view-hint {
+    padding: 0 18px 13px;
+    color: var(--pp-muted);
+    font-size: 11px;
+    text-align: center;
+  }
+  .pp-widget .pp-body { padding: 20px 24px 24px; }
+  .pp-widget .pp-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+  .pp-widget button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: auto;
+    min-height: 42px;
+    margin: 0;
+    padding: 10px 15px;
+    border: 1px solid #cbdcde;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: none;
+    color: var(--pp-ink) !important;
+    font: 600 12px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: normal;
+    cursor: pointer;
+    transition: background-color 120ms, border-color 120ms;
+  }
+  .pp-widget button:hover { border-color: var(--pp-teal); background: #eff8f6; box-shadow: none; }
+  .pp-widget button:disabled { opacity: 0.4; cursor: default; }
+  .pp-widget button.pp-primary { background: var(--pp-teal); border-color: var(--pp-teal); color: #fff !important; }
+  .pp-widget button.pp-primary:hover { background: #106762; }
+  .pp-widget button[aria-pressed="true"]:not(.pp-pause) { border-color: var(--pp-teal); background: #e7f4f0; }
+  .pp-widget .pp-pause { margin-left: auto; min-width: 84px; }
+  .pp-widget :is(button, input, canvas, summary):focus-visible { outline: 3px solid #4aa9a2; outline-offset: 3px; }
+  .pp-widget .pp-budget {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(130px, 1fr);
+    align-items: center;
+    gap: 18px;
+    margin: 18px 0;
+    padding: 14px 0;
+    border-top: 1px solid #e6eef0;
+    border-bottom: 1px solid #e6eef0;
+  }
+  .pp-widget .pp-budget label {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin: 0;
+    color: var(--pp-muted);
+    font: 400 12px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .pp-widget .pp-budget output { color: var(--pp-ink); font-weight: 600; }
+  .pp-widget input[type="range"] { display: block; width: 100%; min-width: 0; margin: 0; accent-color: var(--pp-teal); }
+  .pp-widget .pp-ledger-label { margin: 18px 0 9px; color: var(--pp-muted); font-size: 11px; }
+  .pp-widget .pp-allocation {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pp-widget .pp-allocation li {
+    margin: 0;
+    padding: 9px 3px;
+    border: 1px solid #e3eaed;
+    border-radius: 7px;
+    background: #f7f9fa;
+    text-align: center;
+  }
+  .pp-widget .pp-allocation li.pp-active { border-color: #cee3df; background: #eff7f4; }
+  .pp-widget .pp-allocation span { display: block; color: var(--pp-muted); font-size: 10px; }
+  .pp-widget .pp-allocation strong { display: block; margin-top: 2px; color: #84959d; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .pp-widget .pp-allocation .pp-active strong { color: var(--pp-teal); }
+  .pp-widget .pp-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 19px 0; }
+  .pp-widget .pp-metrics span { display: block; color: var(--pp-muted); font-size: 10px; }
+  .pp-widget .pp-metrics strong { display: block; margin-top: 3px; color: var(--pp-ink); font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .pp-widget .pp-note { padding: 13px 15px; border-left: 3px solid #8dbfb6; border-radius: 0 7px 7px 0; background: #f2f8f6; color: #46645f; font-size: 12px; }
+  .pp-widget .pp-note strong { color: #31564f; }
+  .pp-widget details { margin-top: 13px; color: var(--pp-muted); font-size: 11px; }
+  .pp-widget summary { width: fit-content; color: var(--pp-teal); cursor: pointer; }
+  .pp-widget details p { margin-top: 9px; }
+  .pp-widget .pp-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @media (max-width: 600px) {
+    .pp-widget .pp-header { padding: 20px 18px 16px; }
+    .pp-widget .pp-title { font-size: 21px; }
+    .pp-widget .pp-body { padding: 16px; }
+    .pp-widget .pp-guide { grid-template-columns: 1fr; gap: 13px; padding: 16px 18px; }
+    .pp-widget .pp-step-nav { justify-content: space-between; }
+    .pp-widget .pp-step-nav button { min-width: 100px; }
+    .pp-widget .pp-scene-header { inset: 12px 14px auto; font-size: 10px; }
+    .pp-widget .pp-toolbar { display: grid; grid-template-columns: 1fr 1fr; }
+    .pp-widget .pp-pause { grid-column: 1 / -1; width: 100%; margin-left: 0; }
+    .pp-widget .pp-budget { grid-template-columns: 1fr; gap: 10px; }
+    .pp-widget .pp-allocation { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pp-widget .pp-allocation li { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 9px; }
+    .pp-widget .pp-allocation strong { margin-top: 0; }
+    .pp-widget .pp-metrics { gap: 7px; }
+    .pp-widget .pp-metrics strong { font-size: clamp(12px, 3.8vw, 15px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pp-widget button { transition: none; }
+  }
+</style>
+
+<div id="planck-packets" class="pp-widget" role="group" aria-labelledby="pp-title">
+  <div class="pp-header">
+    <div class="pp-eyebrow">Planck’s energy ledger</div>
+    <h4 id="pp-title" class="pp-title">Widget 2 — Same energy. Different arrangements.</h4>
+    <p class="pp-intro">Nine oscillators, one shared energy budget. Follow the four steps to see what an energy assignment changes—and what it does not.</p>
+  </div>
+  <p class="pp-fallback">Enable JavaScript to redistribute energy packets. In this example, nine packets are shared as (0, 3, 0, 0, 0, 3, 3, 0, 0): three oscillators move, and six remain at rest. The surrounding article explains the counting without the animation.</p>
+  <div class="pp-interactive">
+    <div class="pp-guide">
+      <div aria-live="polite" aria-atomic="true">
+        <span class="pp-step-count" data-pp-step-count>Step 1 of 4</span>
+        <strong class="pp-step-title" data-pp-step-title>Read the packet assignment</strong>
+        <p id="pp-step-hint" class="pp-step-hint" data-pp-step-hint>Look at oscillator #2: three red dots mean three energy packets.</p>
+      </div>
+      <div class="pp-step-nav" role="group" aria-label="Guided steps">
+        <button type="button" data-pp-prev aria-label="Previous guided step" disabled>← Back</button>
+        <button type="button" class="pp-primary" data-pp-next aria-label="Next guided step">Next →</button>
+      </div>
+    </div>
+    <div class="pp-scene">
+      <div class="pp-scene-header">
+        <span class="pp-mode" data-pp-mode>Three oscillators share the energy</span>
+        <span class="pp-legend" data-pp-legend><span class="pp-dot" aria-hidden="true"></span>One red dot = one packet ε</span>
+      </div>
+      <canvas tabindex="0" role="img" aria-label="Nine spring oscillators on a three-dimensional grid, with red energy packets stacked above their vertical guides." aria-describedby="pp-step-hint pp-view-help"></canvas>
+      <p id="pp-view-help" class="pp-view-hint">Drag sideways to turn the plane. Keyboard: ← / → to turn, Home to reset.</p>
+    </div>
+    <div class="pp-body">
+      <div class="pp-toolbar">
+        <button type="button" class="pp-primary" data-pp-random hidden><span aria-hidden="true">↻</span> Redistribute packets</button>
+        <button type="button" data-pp-equal aria-pressed="false" hidden>Equal energy + in sync</button>
+        <button type="button" class="pp-pause" data-pp-pause aria-pressed="false">Pause</button>
+      </div>
+      <div class="pp-budget" data-pp-budget-control hidden>
+        <label for="pp-budget">Total energy budget <output for="pp-budget" data-pp-budget-output>9 packets</output></label>
+        <input id="pp-budget" data-pp-budget type="range" min="9" max="27" step="9" value="9" aria-valuetext="9 energy packets">
+      </div>
+      <p class="pp-ledger-label">Current assignment · oscillator number → energy</p>
+      <ol class="pp-allocation" data-pp-allocation aria-label="Energy of each oscillator"></ol>
+      <div class="pp-metrics">
+        <div data-pp-total-metric><span>Total energy, conserved</span><strong data-pp-total>9 ε</strong></div>
+        <div><span>Oscillators moving</span><strong data-pp-active>3 / 9</strong></div>
+        <div><span>Possible assignments W</span><strong data-pp-count>24,310</strong></div>
+      </div>
+      <p class="pp-note" data-pp-note hidden><strong>Equal energy is not the same as equilibrium.</strong> The equal-energy button also aligns the phases so you can compare the motions. Classical equipartition predicts equal <em>average</em> energies—not identical instantaneous energies or synchronized oscillations.</p>
+      <details>
+        <summary>What exactly is being visualized?</summary>
+        <p>Every oscillator has the same frequency and spring constant. Its amplitude is proportional to the square root of its packet count: four packets give twice the amplitude of one. The small horizontal ticks mark its two turning points; the red dots record its total energy, which stays fixed as kinetic and potential energy trade places.</p>
+        <p>Redistribution samples the integer assignments uniformly using the stars-and-bars count W = C(P + 8, 8). It does not assign distinguishable packets independently. The budget comes in multiples of nine so an exactly equal integer assignment is always possible.</p>
+        <p>The moving springs are a classical visual analogy for Planck’s energy bookkeeping, not literal trajectories of quantum energy eigenstates. The comparison with classical equipartition concerns its mean-energy prediction; it does not assert that a finite quantum oscillator obeys equipartition at every temperature.</p>
+      </details>
+      <p class="pp-sr-only" role="status" aria-live="polite" aria-atomic="true" data-pp-status></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById("planck-packets");
+  if (!root) return;
+  const canvas = root.querySelector("canvas");
+  const context = canvas.getContext("2d");
+  if (!context) return;
+
+  const count = 9;
+  const tau = 2 * Math.PI;
+  const frequency = 0.65;
+  const defaultYaw = 0.55;
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const budgetInput = root.querySelector("[data-pp-budget]");
+  const pauseButton = root.querySelector("[data-pp-pause]");
+  const equalButton = root.querySelector("[data-pp-equal]");
+  const randomButton = root.querySelector("[data-pp-random]");
+  const previousButton = root.querySelector("[data-pp-prev]");
+  const nextButton = root.querySelector("[data-pp-next]");
+  const budgetControl = root.querySelector("[data-pp-budget-control]");
+  const initialPackets = [0, 3, 0, 0, 0, 3, 3, 0, 0];
+  const comparisonPackets = [1, 4, 0, 1, 0, 2, 1, 0, 0];
+  const initialPhases = Array.from({ length: count }, () => Math.random() * tau);
+  const steps = [
+    {
+      title: "Read the packet assignment",
+      hint: "Start with oscillator #2: its three red dots match the highlighted 3 ε entry below. It moves; oscillators with no packets stay still. The dots count total energy, not the oscillator’s position."
+    },
+    {
+      title: "Change the assignment, not the total",
+      hint: "Click Redistribute packets. Watch which oscillators move and how far, but keep an eye on the highlighted total: all nine packets are still there. A different assignment is a different microscopic state."
+    },
+    {
+      title: "More energy means larger motion—not faster motion",
+      hint: "Compare highlighted oscillators #1 and #2: four times the energy gives twice the amplitude, but the same period. Move the budget slider and watch their turning-point markers spread apart. Their phases are aligned here to make the comparison easier."
+    },
+    {
+      title: "Separate equal energy from synchronization",
+      hint: "Compare Equal energy + in sync with Redistribute packets. Equal energies give equal amplitudes; the matching phases are something we set by hand. Classical equipartition concerns average energies, not synchronized motion."
+    }
+  ];
+  let step = 0;
+  let packets = [...initialPackets];
+  let phases = [...initialPhases];
+  let budget = 9;
+  let mode = "example";
+  let paused = motionPreference.matches;
+  let visible = false;
+  let frame = null;
+  let previousTime = null;
+  let time = 0;
+  let yaw = defaultYaw;
+  let drag = null;
+  let width = 900;
+  let height = 490;
+  let scale = 1;
+
+  const positions = Array.from({ length: count }, (_, index) => ({
+    x: (index % 3 - 1) * 144,
+    y: (Math.floor(index / 3) - 1) * 144,
+    index
+  }));
+  const ledger = root.querySelector("[data-pp-allocation]");
+  const cells = positions.map(({ index }) => {
+    const cell = document.createElement("li");
+    const label = document.createElement("span");
+    const energy = document.createElement("strong");
+    label.textContent = `#${index + 1}`;
+    cell.append(label, energy);
+    ledger.append(cell);
+    return { cell, energy };
+  });
+
+  // Choose N-1 bar positions uniformly. Independent packet-to-oscillator
+  // draws would instead give a multinomial distribution over assignments.
+  function sampleAssignment(total, oscillators, random = Math.random) {
+    const slots = Array.from({ length: total + oscillators - 1 }, (_, index) => index);
+    for (let index = 0; index < oscillators - 1; index += 1) {
+      const chosen = index + Math.floor(random() * (slots.length - index));
+      [slots[index], slots[chosen]] = [slots[chosen], slots[index]];
+    }
+    const bars = slots.slice(0, oscillators - 1).sort((a, b) => a - b);
+    const boundaries = [-1, ...bars, slots.length];
+    return boundaries.slice(1).map((right, index) => right - boundaries[index] - 1);
+  }
+
+  function combinations(n, k) {
+    let result = 1;
+    for (let index = 1; index <= k; index += 1) result *= (n - k + index) / index;
+    return Math.round(result);
+  }
+
+  function updateReadout(announce = true) {
+    const active = packets.filter(value => value > 0).length;
+    const modeLabel = mode === "equal" ? "Equal energies · phases aligned"
+      : mode === "comparison" ? "Compare #1 and #2 · phases aligned"
+      : mode === "random" ? "A random energy assignment" : "Three oscillators share the energy";
+    root.querySelector("[data-pp-mode]").textContent = modeLabel;
+    root.querySelector("[data-pp-budget-output]").textContent = `${budget} packets`;
+    budgetInput.value = String(budget);
+    budgetInput.setAttribute("aria-valuetext", `${budget} energy packets`);
+    root.querySelector("[data-pp-total]").textContent = `${budget} ε`;
+    root.querySelector("[data-pp-active]").textContent = `${active} / ${count}`;
+    root.querySelector("[data-pp-count]").textContent = combinations(budget + count - 1, count - 1).toLocaleString("en-US");
+    equalButton.setAttribute("aria-pressed", String(mode === "equal"));
+    pauseButton.setAttribute("aria-pressed", String(paused));
+    pauseButton.textContent = paused ? "Play" : "Pause";
+    cells.forEach(({ cell, energy }, index) => {
+      energy.textContent = `${packets[index]} ε`;
+      cell.classList.toggle("pp-active", packets[index] > 0);
+      cell.classList.toggle("pp-attention", (step === 0 && index === 1) || (step === 2 && index < 2));
+      cell.setAttribute("aria-label", `Oscillator ${index + 1}: ${packets[index]} energy packets`);
+    });
+    canvas.setAttribute("aria-label", `${modeLabel}. ${budget} energy packets shared by nine spring oscillators; ${active} are moving. Their energies are listed below the figure.`);
+    if (announce) {
+      root.querySelector("[data-pp-status]").textContent = `${modeLabel}. Assignment: ${packets.join(", ")}. Total ${budget} packets; ${active} of nine oscillators have nonzero energy. Motion ${paused ? "paused" : "playing"}.`;
+    }
+  }
+
+  function project(x, y, z = 0) {
+    const horizontal = x * Math.cos(yaw) - y * Math.sin(yaw);
+    const depth = x * Math.sin(yaw) + y * Math.cos(yaw);
+    return {
+      x: width / 2 + horizontal * scale,
+      y: (height + 50) / 2 + 84 * scale + (depth * 0.48 - z) * scale,
+      depth
+    };
+  }
+
+  function line(x1, y1, x2, y2, color, lineWidth = 1, dash = []) {
+    context.beginPath();
+    context.strokeStyle = color;
+    context.lineWidth = lineWidth;
+    context.setLineDash(dash);
+    context.moveTo(x1, y1);
+    context.lineTo(x2, y2);
+    context.stroke();
+    context.setLineDash([]);
+  }
+
+  function polygon(points, fill, stroke) {
+    context.beginPath();
+    points.forEach((point, index) => {
+      if (index === 0) context.moveTo(point.x, point.y);
+      else context.lineTo(point.x, point.y);
+    });
+    context.closePath();
+    context.fillStyle = fill;
+    context.fill();
+    if (stroke) { context.strokeStyle = stroke; context.lineWidth = 1; context.stroke(); }
+  }
+
+  function circle(x, y, radius, fill) {
+    context.beginPath();
+    context.arc(x, y, radius, 0, tau);
+    context.fillStyle = fill;
+    context.fill();
+  }
+
+  function drawOscillator({ x, y, index }) {
+    const amount = packets[index];
+    // E = (spring constant) A^2 / 2: packet count changes amplitude,
+    // never the common frequency. z=70 is the spring's equilibrium position.
+    const amplitude = 12 * Math.sqrt(amount);
+    const displacement = amplitude * Math.sin(tau * frequency * time + phases[index]);
+    const anchor = project(x, y);
+    const equilibrium = project(x, y, 70);
+    const mass = project(x, y, 70 + displacement);
+    const low = project(x, y, 70 - amplitude);
+    const high = project(x, y, 70 + amplitude);
+    const cap = project(x, y, 146);
+    const dotScale = Math.max(0.75, scale);
+    const dotGap = 7.6 * dotScale;
+    const railTop = cap.y - Math.max(0, Math.min(amount, 9) - 1) * dotGap;
+
+    context.beginPath();
+    context.ellipse(anchor.x, anchor.y + 2, 15 * scale, 5 * scale, 0, 0, tau);
+    context.fillStyle = amount ? "rgba(20,125,120,0.12)" : "rgba(75,101,113,0.06)";
+    context.fill();
+    line(anchor.x, anchor.y, cap.x, railTop, "#c2d2d7", 1, [2, 4]);
+    line(equilibrium.x - 6 * scale, equilibrium.y, equilibrium.x + 6 * scale, equilibrium.y, "#b3c8cc");
+    if (amount) {
+      const emphasizeRange = step === 2 && index < 2;
+      line(low.x, low.y, high.x, high.y, emphasizeRange ? "rgba(201,145,58,0.24)" : "rgba(20,125,120,0.16)", Math.max(7, 12 * scale));
+      [low, high].forEach(point => line(point.x - 7 * scale, point.y, point.x + 7 * scale, point.y, emphasizeRange ? "#ac742b" : "#4d9d91", emphasizeRange ? 2.5 : 1.4));
+    }
+
+    const springBottom = project(x, y, 5);
+    const springTop = project(x, y, 70 + displacement - 7);
+    context.beginPath();
+    for (let step = 0; step <= 96; step += 1) {
+      const fraction = step / 96;
+      const taper = Math.sin(Math.PI * fraction) ** 0.3;
+      const springX = anchor.x + Math.sin(fraction * tau * 6) * 5 * scale * taper;
+      const springY = springBottom.y + fraction * (springTop.y - springBottom.y);
+      if (step === 0) context.moveTo(springX, springY);
+      else context.lineTo(springX, springY);
+    }
+    context.strokeStyle = amount ? "#438f88" : "#b8c8ce";
+    context.lineWidth = Math.max(1, 1.5 * scale);
+    context.stroke();
+    circle(anchor.x, anchor.y, Math.max(2, 3 * scale), "#93b4b5");
+    circle(mass.x, mass.y, Math.max(4, 6.5 * scale), amount ? "#147d78" : "#b0c1c8");
+    circle(mass.x - 1.5 * scale, mass.y - 2 * scale, Math.max(1, 1.8 * scale), amount ? "#a4d8c9" : "#e4ecee");
+
+    const columns = Math.ceil(amount / 9);
+    for (let packet = 0; packet < amount; packet += 1) {
+      const dotX = cap.x + (Math.floor(packet / 9) - (columns - 1) / 2) * dotGap;
+      const dotY = cap.y - (packet % 9) * dotGap;
+      if (step === 0 && index === 1) circle(dotX, dotY, 5.2 * dotScale, "rgba(223,98,92,0.18)");
+      circle(dotX, dotY + dotScale, 3.2 * dotScale, "rgba(164,57,54,0.15)");
+      circle(dotX, dotY, 2.9 * dotScale, "#df625c");
+      circle(dotX - 0.8 * dotScale, dotY - dotScale, dotScale, "#ffd0b9");
+    }
+    if (!amount) {
+      context.beginPath();
+      context.arc(cap.x, cap.y, 3 * dotScale, 0, tau);
+      context.strokeStyle = "#c5d3d8";
+      context.lineWidth = 1;
+      context.stroke();
+    }
+    context.font = "500 10px 'Helvetica Neue', Arial, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "top";
+    context.fillStyle = "#607983";
+    context.fillText(String(index + 1).padStart(2, "0"), anchor.x, anchor.y + Math.max(7, 10 * scale));
+  }
+
+  function draw() {
+    context.clearRect(0, 0, width, height);
+    const corners = [[-205, -205], [205, -205], [205, 205], [-205, 205]];
+    polygon(corners.map(([x, y]) => project(x, y, -9)), "#e3edef", "#ccdfe1");
+    const gradient = context.createLinearGradient(0, height * 0.35, 0, height);
+    gradient.addColorStop(0, "#f8fbfb");
+    gradient.addColorStop(1, "#eaf3f1");
+    polygon(corners.map(([x, y]) => project(x, y)), gradient, "#c8dcdb");
+    for (let coordinate = -180; coordinate <= 180; coordinate += 36) {
+      const a = project(coordinate, -205);
+      const b = project(coordinate, 205);
+      const c = project(-205, coordinate);
+      const d = project(205, coordinate);
+      line(a.x, a.y, b.x, b.y, "rgba(137,176,174,0.19)");
+      line(c.x, c.y, d.x, d.y, "rgba(137,176,174,0.19)");
+    }
+    // Paint back to front, including after the user rotates the plane.
+    [...positions].sort((a, b) => project(a.x, a.y).depth - project(b.x, b.y).depth).forEach(drawOscillator);
+  }
+
+  function fit() {
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    if (!width || !height) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    scale = Math.min((width - 32) / 600, (height - 80) / 430);
+    draw();
+  }
+
+  function tick(now) {
+    frame = null;
+    if (paused || !visible || document.hidden) { previousTime = null; return; }
+    if (previousTime !== null) time += Math.min((now - previousTime) / 1000, 0.05);
+    previousTime = now;
+    draw();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function schedule() {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    previousTime = null;
+    if (!paused && visible && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+
+  function redistribute() {
+    packets = sampleAssignment(budget, count);
+    phases = phases.map(() => Math.random() * tau);
+    mode = "random";
+    updateReadout();
+    draw();
+  }
+
+  function setStep(nextStep) {
+    step = Math.max(0, Math.min(steps.length - 1, nextStep));
+    time = 0;
+    if (step === 0) {
+      budget = 9;
+      packets = [...initialPackets];
+      phases = [...initialPhases];
+      mode = "example";
+    } else if (step === 1) {
+      budget = 9;
+      packets = sampleAssignment(budget, count);
+      phases = phases.map(() => Math.random() * tau);
+      mode = "random";
+    } else if (step === 2) {
+      // Hold the assignment ratios and phases fixed: the reader should see
+      // only the effect of energy on amplitude, not a new random allocation.
+      packets = comparisonPackets.map(value => value * budget / count);
+      phases = Array(count).fill(0);
+      mode = "comparison";
+    } else {
+      packets = Array(count).fill(budget / count);
+      phases = Array(count).fill(0);
+      mode = "equal";
+    }
+
+    root.querySelector("[data-pp-step-count]").textContent = `Step ${step + 1} of ${steps.length}`;
+    root.querySelector("[data-pp-step-title]").textContent = steps[step].title;
+    root.querySelector("[data-pp-step-hint]").textContent = steps[step].hint;
+    previousButton.disabled = step === 0;
+    nextButton.disabled = step === steps.length - 1;
+    randomButton.hidden = step !== 1 && step !== 3;
+    equalButton.hidden = step !== 3;
+    budgetControl.hidden = step < 2;
+    root.querySelector("[data-pp-note]").hidden = step !== 3;
+    root.querySelector("[data-pp-legend]").classList.toggle("pp-attention", step === 0);
+    root.querySelector("[data-pp-total-metric]").classList.toggle("pp-attention", step === 1);
+    budgetControl.classList.toggle("pp-attention", step === 2);
+    root.querySelector("[data-pp-note]").classList.toggle("pp-attention", step === 3);
+    updateReadout(false);
+    draw();
+  }
+
+  previousButton.addEventListener("click", () => setStep(step - 1));
+  nextButton.addEventListener("click", () => setStep(step + 1));
+  randomButton.addEventListener("click", () => {
+    if (step === 1 || step === 3) redistribute();
+  });
+  equalButton.addEventListener("click", () => {
+    if (step !== 3) return;
+    packets = Array(count).fill(budget / count);
+    phases = Array(count).fill(0);
+    mode = "equal";
+    time = 0;
+    updateReadout();
+    draw();
+  });
+  pauseButton.addEventListener("click", () => {
+    paused = !paused;
+    updateReadout();
+    schedule();
+  });
+  budgetInput.addEventListener("input", () => {
+    if (step < 2) return;
+    budget = Number(budgetInput.value);
+    if (mode === "comparison") {
+      packets = comparisonPackets.map(value => value * budget / count);
+      updateReadout();
+      draw();
+    } else if (mode === "equal") {
+      packets = Array(count).fill(budget / count);
+      updateReadout();
+      draw();
+    } else redistribute();
+  });
+
+  canvas.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    drag = { id: event.pointerId, x: event.clientX, yaw };
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    yaw = drag.yaw + (event.clientX - drag.x) * 0.008;
+    draw();
+  });
+  const endDrag = () => { drag = null; };
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("lostpointercapture", endDrag);
+  canvas.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight", "Home"].includes(event.key)) return;
+    event.preventDefault();
+    yaw = event.key === "Home" ? defaultYaw : yaw + (event.key === "ArrowLeft" ? -0.12 : 0.12);
+    draw();
+  });
+
+  motionPreference.addEventListener("change", event => {
+    if (event.matches) {
+      paused = true;
+      updateReadout();
+      schedule();
+    }
+  });
+  document.addEventListener("visibilitychange", schedule);
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(entries => {
+      visible = entries[0].isIntersecting;
+      schedule();
+    }).observe(canvas);
+  } else visible = true;
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(canvas);
+  else window.addEventListener("resize", fit);
+
+  root.classList.add("pp-ready");
+  fit();
+  setStep(0);
+  schedule();
 })();
 </script>
 {% endif %}
