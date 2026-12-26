@@ -40,6 +40,13 @@ A file's directory decides where it is listed; `_config.yml` `defaults` assign l
 
 ## Writing blog posts
 
+Before drafting or rewriting a post, read both style guides for the author's voice:
+
+- `.claude/writing-style.md`: the primary guide.
+- `.claude/writing-style-neon.md`: a second analysis of the same posts, which adds a length guide, the assumed reader and more German-influenced slips to avoid.
+
+Where the guides disagree, follow `writing-style.md`. The rules in this file win over both, including the precedence note at the top of `writing-style-neon.md`.
+
 - Front matter: `layout: post`, `title`, `category: blog`, `date`, `excerpt`, optional `image` (listing thumbnail).
 - The layout does not load MathJax: put `{% include mathjax3.html %}` right after the front matter.
 - Derivations are detailed and stepwise, often with physical intuition. Section headings are `###`.
