@@ -98,4 +98,5 @@ exclude:
     LICENSE,
     Rakefile,
     old,
+    worktrees,
   ]
