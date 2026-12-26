@@ -9,6 +9,48 @@ highlighter: rouge
 ---
 {% include mathjax3.html %}
 
+[ Ludi ]: #
+Our recognizable world at the level that we humans observe it is governed by continuous physics.
+There might be discrete behavior in some things but for the most part physical things change smoothly and continuously.
+You kick a ball and it flies in a continuous arc where position, velocity and acceleration changes continuously over the length of its trajectory.
+You heat up water and you can see how the temperature rises smoothly and at the end you can pour yourself a nice tea.
+
+That was the world that physicists observed around 1900.
+Almost every observable behavior was governed by Newtonian physics and could be explained to a very satisfactory extend.
+The first flight would take off in 1903 but the basic physics were known that governed the equations of flight.
+Heat and thermodynamics was well understood to the extend that predictions could be made.
+The understanding even went so far that physicsts claimed that physics was essentially solved.
+In general, physicists had satisfactory equations for almost all observable things and could make accurate predictions for them.
+
+Except for a hot box.
+
+That one stumped physicists.
+If you have seen the movie 'Se7en' almost 100 years later (personally I don't like scary movies), the folks back then would have probably asked themselves "What's in the box?".
+With foresight 20/20, a lot of things in quantum physics seem to revolve around boxes and sometimes you add a cat that's alive and/or dead, depending on how you ask.
+But that's a hint for another blog post.
+
+## What's up with the hot box?
+
+[ Ludi ]: #
+
+So we hinted at a hot box emitting light.
+In order to understand that, we first have to understand how temperature interacts with atoms and their components and how this is tied to electromagnetic radiation.
+
+Thermal energy (and thus temperature by extension) the random motion of the matter itself, mostly atoms vibrating and bumping into each other, plus free electrons darting about in metals.
+That motion shakes charges, and shaking charges give off radiation.
+So radiation is one way thermal energy gets out, which is why the Sun can warm you through empty space.
+In a closed box in equilibrium, a small share of the energy is carried by the radiation, and the matter and the radiation keep trading it.
+
+{% include_relative html/2026-11-01-QuantumPhysics.html widget="hot-atom" %}
+
+If we now repeat those two atoms and their moving electrons periodically we obtain a lattice of these atoms where neighboring electrons keep exchanging energy.
+So within a lattice of regularly placed atoms and their electrons, the thermal energy is exchanged constantly.
+
+So what happens at the surface of such a material?
+There the atoms essentially only have neighbors to their left which soak up the radiation, and to the right the surface electrons are free to give off their energy into the emptiness of the space.
+
+{% include_relative html/2026-11-01-QuantumPhysics.html widget="hot-wall" %}
+
 Light is an electromagnetic wave: electric and magnetic fields propagate through space, interfere, and reflect from surfaces.
 We knew how to describe this long before quantum mechanics.
 The difficulty appeared when physicists asked a seemingly different question: **how much energy does light carry in thermal equilibrium?**

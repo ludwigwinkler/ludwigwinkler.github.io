@@ -1602,4 +1602,558 @@
   schedule();
 })();
 </script>
+
+{% elsif include.widget == "hot-wall" %}
+<style>
+  #hot-wall-widget { margin: 30px 0; padding: 14px; color: #243340; background: #fff; border: 1px solid #dce5e9; border-radius: 12px; box-shadow: 0 12px 30px rgba(36, 51, 64, 0.06); font: 400 14px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  #hot-wall-widget canvas { display: block; width: 100%; height: 340px; background: #0b1220; border-radius: 8px; }
+  #hot-wall-widget input { display: block; width: 100%; margin: 16px 0 10px; accent-color: #d9622b; }
+  #hot-wall-widget output { display: block; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #hot-wall-widget p { margin: 4px 0 0; color: #647783; font-size: 13px; }
+</style>
+
+<div id="hot-wall-widget">
+  <canvas role="img" aria-label="A wall of electric charges that shake harder as it is heated and send waves into the box."></canvas>
+  <input type="range" min="300" max="6000" step="50" value="1500" aria-label="Wall temperature in kelvin">
+  <output aria-live="polite"></output>
+  <p data-story></p>
+  <p><strong>The circled atom is the one from above,</strong> now sitting in the surface. Atoms inside the wall radiate too (the short rings), but their neighbours soak that up almost at once, so only the surface gets its waves out into the box.</p>
+  <p>Dashed waves are infrared, invisible to your eye. Heating never changes how fast an oscillator swings, only how far. Swings are exaggerated and time is slowed down enormously.</p>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById("hot-wall-widget");
+  if (!root) return;
+  const canvas = root.querySelector("canvas");
+  const slider = root.querySelector("input");
+  const readout = root.querySelector("output");
+  const story = root.querySelector("[data-story]");
+  const ctx = canvas.getContext("2d");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const HEIGHT = 340;
+  const WALL = 92;       // wall width in px
+  const FRONT = 70;      // x of the charges that send out the waves
+  const SPEED = 90;      // px per second, the same for every wave
+  const waves = [        // frequency in THz, wavelength on screen in px
+    { thz: 8, len: 230, color: "#b06a3c", name: "far infrared", infrared: true },
+    { thz: 30, len: 160, color: "#d9873f", name: "infrared", infrared: true },
+    { thz: 120, len: 105, color: "#ffab5c", name: "near infrared", infrared: true },
+    { thz: 430, len: 66, color: "#ff5247", name: "red" },
+    { thz: 560, len: 50, color: "#3ddc84", name: "green" },
+    { thz: 690, len: 38, color: "#9d86ff", name: "violet" }
+  ];
+  const rowY = i => HEIGHT - 30 - i * 56;
+  const lattice = [18, 44].flatMap(x => waves.map((_, i) => ({
+    x, y: rowY(i), p: Math.random() * 7, q: Math.random() * 7, f: 5 + 4 * Math.random()
+  })));
+
+  // Temperature once per 1/60 s, newest last: a change reaches distance d only after d / SPEED
+  let temperature = Number(slider.value);
+  const heat = new Array(1200).fill(temperature);
+  const heatAt = d => heat[Math.max(0, heat.length - 1 - Math.round(d / SPEED * 60))];
+
+  // Planck's mean oscillator energy, compressed so that small swings stay visible
+  function swing(thz, T) {
+    const x = 47.99 * thz / T;   // h nu / k T
+    return 17 * Math.pow((T / 6000) * x / Math.expm1(x), 0.3);
+  }
+
+  // Approximate colour of a glowing body
+  function glow(T) {
+    const t = T / 100;
+    const r = t <= 66 ? 255 : 329.7 * Math.pow(t - 60, -0.1332);
+    const g = t <= 66 ? 99.47 * Math.log(t) - 161.12 : 288.12 * Math.pow(t - 60, -0.0755);
+    const b = t >= 66 ? 255 : t <= 19 ? 0 : 138.52 * Math.log(t - 10) - 305.04;
+    return [r, g, b].map(v => Math.round(Math.min(255, Math.max(0, v)))).join(",");
+  }
+
+  let time = 0;
+
+  function sphere(x, y, r, light, dark, sign) {
+    const shade = ctx.createRadialGradient(x - r / 3, y - r / 3, r / 8, x, y, r);
+    shade.addColorStop(0, light);
+    shade.addColorStop(1, dark);
+    ctx.fillStyle = shade;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 2 * Math.PI);
+    ctx.fill();
+    // the sign of its charge
+    ctx.fillStyle = "#0b1220";
+    ctx.fillRect(x - 0.55 * r, y - 0.8, 1.1 * r, 1.6);
+    if (sign === "+") ctx.fillRect(x - 0.8, y - 0.55 * r, 1.6, 1.1 * r);
+  }
+
+  const ion = (x, y) => sphere(x, y, 7, "#ffd2c4", "#b8433f", "+");
+  const electron = (x, y) => sphere(x, y, 6, "#e6f6ff", "#2f86c9", "-");
+
+  function draw() {
+    const width = canvas.clientWidth;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(width * ratio)) {
+      canvas.width = Math.round(width * ratio);
+      canvas.height = HEIGHT * ratio;
+    }
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, HEIGHT);
+
+    const T = heat[heat.length - 1];
+    const rgb = glow(T);
+    const bright = Math.min(1, Math.max(0, (T - 700) / 1300));
+
+    // the wall, and the light it spills into the box
+    ctx.fillStyle = "#1a2334";
+    ctx.fillRect(0, 0, WALL, HEIGHT);
+    ctx.fillStyle = `rgba(${rgb},${0.45 * bright})`;
+    ctx.fillRect(0, 0, WALL, HEIGHT);
+    const spill = ctx.createLinearGradient(WALL, 0, WALL + 240, 0);
+    spill.addColorStop(0, `rgba(${rgb},${0.35 * bright})`);
+    spill.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = spill;
+    ctx.fillRect(WALL, 0, 240, HEIGHT);
+
+    ctx.font = '12px "Helvetica Neue", Helvetica, Arial, sans-serif';
+    ctx.textAlign = "right";
+    waves.forEach((wave, i) => {
+      const y = rowY(i);
+      const k = 2 * Math.PI / wave.len;
+      const height = d => swing(wave.thz, heatAt(d)) * Math.sin(k * (d - SPEED * time));
+      const awake = Math.min(1, swing(wave.thz, T) / 5);
+
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = wave.color;
+      ctx.setLineDash(wave.infrared ? [8, 5] : []);
+      ctx.beginPath();
+      ctx.moveTo(FRONT, y + height(0));
+      for (let x = FRONT + 2; x <= width; x += 2) ctx.lineTo(x, y + height(x - FRONT));
+      ctx.globalAlpha = 0.18 * awake;
+      ctx.lineWidth = 8;
+      ctx.stroke();
+      ctx.globalAlpha = 0.2 + 0.75 * awake;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalCompositeOperation = "source-over";
+
+      ctx.globalAlpha = 0.45 + 0.55 * awake;
+      ctx.fillStyle = wave.color;
+      ctx.fillText(wave.name, width - 10, y - 20);
+      ctx.globalAlpha = 1;
+
+      ion(FRONT, y);
+      electron(FRONT, y + height(0));
+    });
+
+    // atoms inside the wall shake and radiate too, but the next atom soaks it up
+    const jiggle = 2 + 9 * Math.sqrt(T / 6000);
+    lattice.forEach(c => {
+      const age = (time * 0.8 + c.p / 7) % 1;
+      ctx.strokeStyle = `rgba(255,171,92,${(1 - age) * (0.35 + 0.55 * Math.sqrt(T / 6000))})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, 7 + 17 * age, 0, 2 * Math.PI);
+      ctx.stroke();
+      ion(c.x, c.y);
+      electron(c.x + jiggle * Math.sin(c.f * time + c.p), c.y + jiggle * Math.cos(1.3 * c.f * time + c.q));
+    });
+
+    // the atom from the single-atom animation
+    ctx.setLineDash([3, 4]);
+    ctx.strokeStyle = "#ffab5c";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(FRONT, rowY(2), 18, 0, 2 * Math.PI);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function describe() {
+    const T = Number(slider.value);
+    const power = Math.round((T / 300) ** 4).toLocaleString("en-US");
+    readout.textContent = T === 300
+      ? "300 K, room temperature"
+      : `${T.toLocaleString("en-US")} K: radiating ${power} times the power it did at room temperature`;
+    story.textContent =
+      T < 800 ? "Only the slow oscillators move, and they send out infrared. To your eye the box is dark."
+      : T < 1800 ? "A dull red glow: the faint tail of the radiation has crept into what your eye can see."
+      : T < 4000 ? "Orange to yellow: every wave grows, and faster oscillators start to wake up."
+      : "White hot: even the green and violet oscillators now swing.";
+  }
+
+  let frame = 0;
+  let last = null;
+  let pending = 0;
+
+  function tick(now) {
+    const dt = last === null ? 0 : Math.min((now - last) / 1000, 0.05);
+    last = now;
+    time += dt;
+    for (pending += dt; pending >= 1 / 60; pending -= 1 / 60) {
+      temperature += 0.1 * (Number(slider.value) - temperature);
+      heat.push(temperature);
+      heat.shift();
+    }
+    draw();
+    frame = requestAnimationFrame(tick);
+  }
+
+  slider.addEventListener("input", () => {
+    describe();
+    if (still) {
+      heat.fill(Number(slider.value));
+      draw();
+    }
+  });
+  describe();
+  draw();
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(canvas);
+  if (still) return;
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      last = null;
+      if (entry.isIntersecting) frame = requestAnimationFrame(tick);
+    }).observe(canvas);
+  } else frame = requestAnimationFrame(tick);
+})();
+</script>
+
+{% elsif include.widget == "hot-atom" %}
+<style>
+  #hot-atom-widget { margin: 30px 0; padding: 14px; color: #243340; background: #fff; border: 1px solid #dce5e9; border-radius: 12px; box-shadow: 0 12px 30px rgba(36, 51, 64, 0.06); font: 400 14px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  #hot-atom-widget canvas { display: block; width: 100%; height: 440px; background: #0b1220; border-radius: 8px; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+  #hot-atom-widget input { display: block; width: 100%; margin: 16px 0 10px; accent-color: #d9622b; }
+  #hot-atom-widget output { display: block; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #hot-atom-widget [data-neighbours] canvas { height: 320px; }
+  #hot-atom-widget [data-neighbours] { margin-top: 14px; }
+  #hot-atom-widget button { display: block; margin: 14px 0 0; padding: 8px 14px; height: auto; line-height: 1.4; font: 600 12px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0; text-transform: none; color: #243340 !important; background: #fff; border: 1px solid #dce5e9; border-radius: 6px; box-shadow: none; cursor: pointer; }
+  #hot-atom-widget p { margin: 4px 0 0; color: #647783; font-size: 13px; }
+</style>
+
+<div id="hot-atom-widget">
+  <canvas role="img" aria-label="A three-dimensional view of one atom. Its electron circles the nucleus, and its up-and-down motion sends circular ripples across a flat surface."></canvas>
+  <input type="range" min="300" max="6000" step="50" value="1500" aria-label="Temperature in kelvin">
+  <output aria-live="polite"></output>
+  <p><strong>The electron circles the nucleus.</strong> As it goes round, its height rises and falls smoothly, and that up-and-down sends rings out like a puddle. Grab the electron to move it yourself, or drag anywhere else to tilt the view. The height of the ripples is the <span style="color:#d97a22">electric field</span> on a flat slice through the atom; a magnetic field travels with them, circling the atom.</p>
+  <p>Hold the electron still and the puddle goes flat: the electron still has its electric field, but nothing travels. Let go and the heat sends it circling again, wider when hotter. A sketch of the atom as pictured around 1900.</p>
+  <button type="button" aria-expanded="false">Show two neighbouring atoms</button>
+  <div data-neighbours hidden>
+  <canvas role="img" aria-label="Two neighbouring atoms passing energy back and forth as waves."></canvas>
+  <p><strong>Absorbing is emitting run backwards.</strong> One atom sends out a wave, the wave sets the neighbour's electron shaking, and a moment later the neighbour sends it back. The meters show the energy changing hands.</p>
+  <p>Inside a wall at one temperature, each atom gets back as much as it gives. Only at the surface does a wave find no neighbour and escape. This is simplified: a real wave reaches many atoms at once, and each takes only a little.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById("hot-atom-widget");
+  if (!root) return;
+  const canvas = root.querySelector("canvas");
+  const slider = root.querySelector("input");
+  const readout = root.querySelector("output");
+  const neighbours = root.querySelector("[data-neighbours]");
+  const second = neighbours.querySelector("canvas");
+  const reveal = root.querySelector("button");
+  let current = canvas;   // the window being painted
+  let ctx;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const HEIGHT = 440;
+  const FOCAL = 900;      // camera distance
+  const LIGHT = 100;      // speed of light in the scene, units per second
+  const SPRING = 2.4;     // rad/s, the rhythm of the thermal swing
+  const STEP = 1 / 60;
+  const RINGS = 40;       // circles of water
+  const ZOOM = 2;         // the atom is drawn magnified, so that the orbit is easy to follow
+  const swing = T => 30 * Math.sqrt(T / 6000);        // how far the heat swings it
+  const leash = T => 35 + 35 * Math.sqrt(T / 6000);   // how far it can be pulled
+
+  // the electron circles in an upright plane (x, y); only its up-and-down motion lifts the flat surface
+  const radius = still ? 0 : swing(Number(slider.value));
+  const electron = { x: radius, y: 0, vx: 0, vy: SPRING * radius, h: 0, rise: 0 };
+  const past = Array.from({ length: 360 }, () => ({ ...electron }));
+  let grab = null;        // where the pointer holds it
+
+  function step() {
+    const T = Number(slider.value);
+    const e = electron;
+    let ax;
+    let ay;
+    if (grab) {
+      ax = 64 * (grab.x - e.x) - 16 * e.vx;   // trails the pointer, so jiggles stay gentle
+      ay = 64 * (grab.y - e.y) - 16 * e.vy;
+    } else {
+      // let go: it settles back into a circle, as wide as the heat allows
+      const size = still ? 0 : swing(T);
+      const r = Math.hypot(e.x, e.y);
+      const tx = r > 0.5 ? -e.y / r : 0;
+      const ty = r > 0.5 ? e.x / r : 1;
+      ax = -(SPRING ** 2) * e.x - 1.5 * (e.vx - SPRING * size * tx);
+      ay = -(SPRING ** 2) * e.y - 1.5 * (e.vy - SPRING * size * ty);
+    }
+    const vy = e.vy;
+    e.vx += ax * STEP;
+    e.vy += ay * STEP;
+    const slow = Math.min(1, 0.9 * LIGHT / Math.hypot(e.vx, e.vy));   // never as fast as light
+    e.vx *= slow;
+    e.vy *= slow;
+    e.x += e.vx * STEP;
+    e.y += e.vy * STEP;
+    const r = Math.hypot(e.x, e.y);
+    if (r > leash(T)) {
+      const nx = e.x / r;
+      const ny = e.y / r;
+      const outward = Math.max(0, e.vx * nx + e.vy * ny);
+      e.x = nx * leash(T);
+      e.y = ny * leash(T);
+      e.vx -= outward * nx;
+      e.vy -= outward * ny;
+    }
+    // the ripple is a smoothed copy of the up-and-down acceleration, so even a frantic jiggle gives gentle waves
+    e.rise += (36 * (24 * Math.tanh((e.vy - vy) / STEP / 130) - e.h) - 12 * e.rise) * STEP;
+    e.h += e.rise * STEP;
+    past.push({ ...e });
+    past.shift();
+  }
+  for (let i = 0; i < past.length; i++) step();
+
+  // Ripple height at distance r: what the electron sent out r / LIGHT seconds ago, fading outward
+  function height(r) {
+    const i = Math.max(0, past.length - 1 - r / LIGHT / STEP);
+    const before = past[Math.floor(i)].h;
+    const h = before + (i % 1) * (past[Math.ceil(i)].h - before);
+    return h * Math.min(1, r / 45) * Math.sqrt(70 / Math.max(70, r));
+  }
+
+  // the two-neighbour animation
+  let clock = 0;
+  const APART = 110;                    // each neighbour sits this far from the middle
+  const TRAVEL = 2 * APART / LIGHT;     // seconds for a wave to cross over
+  const HANDOVER = 0.9;                 // seconds to give or take the energy
+
+  // ---- camera ----
+  let pitch = 0.55;
+  const centre = () => ({ cx: current.clientWidth / 2, cy: current.clientHeight / 2 });
+
+  function project(x, y, z) {
+    const { cx, cy } = centre();
+    const up = y * Math.cos(pitch) - z * Math.sin(pitch);
+    const scale = FOCAL / (FOCAL - z * Math.cos(pitch) - y * Math.sin(pitch));
+    return [cx + x * scale, cy - up * scale, scale];
+  }
+
+  // ---- drawing ----
+  function path(points, color, width) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    points.forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.stroke();
+  }
+
+  function sphere([x, y, scale], radius, light, dark, sign) {
+    const r = radius * scale;
+    const shade = ctx.createRadialGradient(x - r / 3, y - r / 3, r / 8, x, y, r);
+    shade.addColorStop(0, light);
+    shade.addColorStop(1, dark);
+    ctx.fillStyle = shade;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 2 * Math.PI);
+    ctx.fill();
+    // the sign of its charge
+    ctx.fillStyle = "#0b1220";
+    ctx.fillRect(x - 0.55 * r, y - 1.2, 1.1 * r, 2.4);
+    if (sign === "+") ctx.fillRect(x - 1.2, y - 0.55 * r, 2.4, 1.1 * r);
+  }
+
+  // one circle of water around the point x0: calm water is faint, crests turn orange and troughs blue
+  function water(x0, r, h, strength) {
+    const far = project(x0, h, -r)[1];
+    const near = project(x0, h, r)[1];
+    const middle = project(x0, h, 0)[0];
+    const lift = Math.min(1, Math.abs(h) / 9);
+    const tint = h > 0 ? [255, 160, 60] : [60, 150, 255];
+    const color = [80, 110, 150].map((c, k) => Math.round(c + lift * (tint[k] - c)));
+    ctx.strokeStyle = `rgba(${color.join(",")},${strength * (0.25 + 0.75 * lift)})`;
+    ctx.lineWidth = 2 + 2.5 * lift;
+    ctx.beginPath();
+    ctx.ellipse(middle, (far + near) / 2, project(x0 + r, h, 0)[0] - middle, (near - far) / 2, 0, 0, 2 * Math.PI);
+    ctx.stroke();
+  }
+
+  // a nucleus at x0 with its electron going round in the upright plane
+  function atom(x0, ex, ey, held) {
+    const bodies = [
+      () => sphere(project(x0, 0, 0), 9, "#ffd2c4", "#b8433f", "+"),
+      () => sphere(project(x0 + ex, ey, 0), held ? 13 : 10, "#e6f6ff", "#2f86c9", "-")
+    ];
+    if (ey < 0) bodies.reverse();   // the farther one first
+    bodies.forEach(body => body());
+  }
+
+  function orbit(x0, r) {
+    ctx.setLineDash([3, 6]);
+    path(Array.from({ length: 49 }, (_, i) => project(x0 + r * Math.cos(i * Math.PI / 24), r * Math.sin(i * Math.PI / 24), 0)), "rgba(255,255,255,0.35)", 1);
+    ctx.setLineDash([]);
+  }
+
+  // ---- first window: a single atom ----
+  function single(width, tall) {
+    const radius = Math.min(360, 0.47 * width);
+    // the ripples are the same in every direction, so each circle of water is just one ellipse
+    for (let i = 1; i <= RINGS; i++) water(0, i * radius / RINGS, height(i * radius / RINGS), 1 - (i / (RINGS + 1)) ** 3);
+    orbit(0, ZOOM * leash(Number(slider.value)));
+    path(past.slice(-70).map(s => project(ZOOM * s.x, ZOOM * s.y, 0)), "rgba(143,211,255,0.6)", 2.5);
+    atom(0, ZOOM * electron.x, ZOOM * electron.y, grab);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#ffab5c";
+    ctx.fillText("height: electric field", width - 14, 24);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(255,255,255,0.45)";
+    ctx.fillText("drag the electron, or drag elsewhere to tilt", 14, tall - 14);
+  }
+
+  // ---- second window: two neighbours trading energy ----
+  function pair(width, tall) {
+    const t = clock % (TRAVEL + HANDOVER);
+    const forward = Math.floor(clock / (TRAVEL + HANDOVER)) % 2 === 0;
+    const given = Math.min(1, t / HANDOVER);
+    const got = Math.max(0, Math.min(1, (t - TRAVEL) / HANDOVER));
+    const energy = forward ? [1 - given, got] : [got, 1 - given];
+    const size = swing(Number(slider.value));
+    for (let r = 40; r <= 360; r += 40) water(0, r, 0, 0.5 * (1 - r / 400));
+    // the wave: crests and troughs that left the giving atom one after the other
+    for (let k = 0; k <= 8; k++) {
+      const r = LIGHT * (t - k * HANDOVER / 8);
+      const h = (k % 2 ? -1 : 1) * (5 + size / 3) * Math.sin(Math.PI * (k + 0.5) / 9);
+      if (r > 8) water(forward ? -APART : APART, r, h, Math.max(0, 1 - r / 320));
+    }
+    [-APART, APART].forEach((x0, i) => {
+      // the more energy an atom holds, the wider its electron circles
+      const r = 2.6 * size * Math.sqrt(0.12 + 0.88 * energy[i]);
+      const phase = SPRING * clock + i * Math.PI;
+      orbit(x0, r);
+      atom(x0, r * Math.cos(phase), r * Math.sin(phase), false);
+      const [x] = project(x0, 0, 0);
+      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      ctx.fillRect(x - 45, tall - 58, 90, 8);
+      ctx.fillStyle = "#ffab5c";
+      ctx.fillRect(x - 45, tall - 58, 90 * energy[i], 8);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(255,255,255,0.6)";
+      ctx.fillText("energy", x, tall - 34);
+    });
+  }
+
+  function paint(target, scene) {
+    current = target;
+    ctx = target.getContext("2d");
+    const width = target.clientWidth;
+    const tall = target.clientHeight;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    if (target.width !== Math.round(width * ratio)) {
+      target.width = Math.round(width * ratio);
+      target.height = Math.round(tall * ratio);
+    }
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, tall);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.font = '12px "Helvetica Neue", Helvetica, Arial, sans-serif';
+    scene(width, tall);
+    current = canvas;     // the pointer works on the first window
+  }
+
+  function draw() {
+    if (!neighbours.hidden) paint(second, pair);
+    paint(canvas, single);
+  }
+
+  function describe() {
+    const T = Number(slider.value);
+    readout.textContent = T === 300
+      ? "300 K, room temperature"
+      : `${T.toLocaleString("en-US")} K: the heat circles the electron ${Math.sqrt(T / 300).toFixed(1)} times as wide as at room temperature, and you can pull it further`;
+  }
+
+  // ---- pointer: grab the electron, or tilt the view ----
+  let tilting = null;
+  const local = event => {
+    const box = canvas.getBoundingClientRect();
+    return { x: event.clientX - box.left, y: event.clientY - box.top };
+  };
+  const onAtom = p => [project(ZOOM * electron.x, ZOOM * electron.y, 0), project(0, 0, 0)].some(([x, y]) => Math.hypot(p.x - x, p.y - y) < 40);
+  // the point of the electron's upright plane that lies under a pixel
+  const under = p => {
+    const { cx, cy } = centre();
+    const lift = cy - p.y;
+    const y = lift * FOCAL / (FOCAL * Math.cos(pitch) + lift * Math.sin(pitch));
+    const x = (p.x - cx) * (FOCAL - y * Math.sin(pitch)) / FOCAL;
+    const k = Math.min(1, ZOOM * leash(Number(slider.value)) / Math.hypot(x, y)) / ZOOM;
+    return { x: x * k, y: y * k };
+  };
+  canvas.addEventListener("pointerdown", event => {
+    const p = local(event);
+    if (onAtom(p)) grab = under(p);
+    else tilting = p;
+    canvas.style.cursor = "grabbing";
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener("pointermove", event => {
+    const p = local(event);
+    if (grab) {
+      grab = under(p);
+    } else if (tilting) {
+      pitch = Math.min(1.3, Math.max(0.25, pitch + 0.006 * (p.y - tilting.y)));
+      tilting = p;
+    } else {
+      canvas.style.cursor = onAtom(p) ? "grab" : "ns-resize";
+    }
+  });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(type => canvas.addEventListener(type, () => {
+    grab = null;
+    tilting = null;
+    canvas.style.cursor = "default";
+  }));
+  // on touch screens a finger on the atom moves the electron instead of scrolling the page
+  canvas.addEventListener("touchstart", event => {
+    if (onAtom(local(event.touches[0]))) event.preventDefault();
+  }, { passive: false });
+
+  let frame = 0;
+  let last = null;
+  let pending = 0;
+
+  function tick(now) {
+    pending += last === null ? 0 : Math.min((now - last) / 1000, 0.05);
+    last = now;
+    for (; pending >= STEP; pending -= STEP) {
+      step();
+      if (!still) clock += STEP;
+    }
+    draw();
+    frame = requestAnimationFrame(tick);
+  }
+
+  slider.addEventListener("input", describe);
+  reveal.addEventListener("click", () => {
+    neighbours.hidden = !neighbours.hidden;
+    reveal.setAttribute("aria-expanded", !neighbours.hidden);
+    reveal.textContent = neighbours.hidden ? "Show two neighbouring atoms" : "Hide the neighbouring atoms";
+    clock = still ? 1.4 : 0;    // without motion, show the wave half way across
+    draw();
+  });
+  describe();
+  draw();
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(root);
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      last = null;
+      if (entry.isIntersecting) frame = requestAnimationFrame(tick);
+    }).observe(root);
+  } else frame = requestAnimationFrame(tick);
+})();
+</script>
 {% endif %}
