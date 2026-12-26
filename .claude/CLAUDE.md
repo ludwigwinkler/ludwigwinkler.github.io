@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-A Jekyll site: blog posts on ML and math, interactive explainers, photography and notes on kleptocracy.
+A static Jekyll site with no backend: blog posts on ML, math and statistical mechanics, interactive explainers, photography and notes on kleptocracy.
 
 ## Commands
 
@@ -42,17 +42,39 @@ A file's directory decides where it is listed; `_config.yml` `defaults` assign l
 
 - Front matter: `layout: post`, `title`, `category: blog`, `date`, `excerpt`, optional `image` (listing thumbnail).
 - The layout does not load MathJax: put `{% include mathjax3.html %}` right after the front matter.
-- Wrap wide equations in `<div style="overflow-x: auto; overflow-y: hidden;">`.
-- Derivations are detailed and stepwise, with physical intuition. Code examples use PyTorch. Section headings are `###`.
+- Derivations are detailed and stepwise, often with physical intuition. Section headings are `###`.
+- Code examples use `torch`, for instance for softmax and logsumexp. Explain and demonstrate numerical stability tricks, such as subtracting the max in logsumexp.
+- Images and other assets are referenced from `/blog/` or `/assets/`.
+- Keep wide equations and code scrollable:
+
+```markdown
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+S[p] = \mathbb{E}_{p(x)} [ - \ln p(x)]
+\end{align*}
+$$
+</div>
+```
 
 ### Interactive widgets
 
-All widgets of one post live in `blogposts/_posts/html/<post-filename>.html`, one `{% if include.widget == "name" %}` branch each (style, markup, script). The post embeds them with:
+Keep article prose in Markdown and post-specific HTML, CSS and JavaScript in `blogposts/_posts/html/<post-basename>.html`, with the same basename as the post, date included. Embed it with:
 
 ```liquid
-{% include_relative html/<post-filename>.html widget="name" %}
+{% include_relative html/<post-basename>.html %}
 ```
 
+For several fragments, give each its own `{% if include.widget == "name" %}` branch in that file and pass `widget="name"` to the include.
+
+- Scope widget styles and script selectors to the widget's container.
+- Reuse the post's MathJax include.
 - Give that file no front matter. `_config.yml` sets `published: false` for its folder so it is not rendered as a post.
 - Posts load no site JavaScript (the jQuery include in `_layouts/post.html` is commented out), so write self-contained vanilla JS.
 - Shared CSS may be emitted only by the first widget (as in `BasicsWithMatrics`); check before reordering or removing it.
+
+## Editing
+
+- Make concise edits that fit their context, preserving MathJax formatting and code block styles.
+- When showing an edit in a reply, mark unchanged parts with `// ...existing code...` instead of repeating them. Never write that placeholder into a file.
+- Create new files inside the current checkout: in a worktree, that is the worktree, not the main checkout.
