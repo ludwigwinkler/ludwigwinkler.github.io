@@ -29,7 +29,7 @@ If you have seen the movie 'Se7en' almost 100 years later (personally I don't li
 With foresight 20/20, a lot of things in quantum physics seem to revolve around boxes and sometimes you add a cat that's alive and/or dead, depending on how you ask.
 But that's a hint for another blog post.
 
-## What's up with the hot box?
+### What's up with the hot box?
 
 [ Ludi ]: #
 
@@ -51,21 +51,62 @@ There the atoms essentially only have neighbors to their left which soak up the 
 
 {% include_relative html/2026-11-01-QuantumPhysics.html widget="hot-wall" %}
 
-Light is an electromagnetic wave: electric and magnetic fields propagate through space, interfere, and reflect from surfaces.
-We knew how to describe this long before quantum mechanics.
-The difficulty appeared when physicists asked a seemingly different question: **how much energy does light carry in thermal equilibrium?**
+If you have ever watched a piece of iron in a fire, you might have noticed that it first glows red, then orange and yellow, and at some point almost white.
+So why that order?
 
-To connect the wave picture to that energy question, we will follow a simple chain:
+Drag the slider in the animation above and watch the waves.
+At room temperature essentially everything is infrared, which our eyes simply can't see.
+There are some funky animals out there that are apparently able to 'see' in the infrared spectrum, like pit vipers, which do it with little pits on their face rather than with their eyes.
+As we heat up the wall, red is the first visible color to show up because it has the lowest frequency of all the colors we can see.
+It turns out that the faster an oscillator swings, the bigger the smallest chunk of energy it can accept, which is what Max Planck figured out and where we are headed.
 
-1. reflecting walls turn travelling waves into standing-wave modes;
-2. each mode behaves like a harmonic oscillator that can store energy;
-3. statistical mechanics tells us how that energy is distributed, and Planck's counting changes the classical answer.
+But red doesn't stop there.
+With more heat all waves keep growing, and green and blue grow much faster than red.
+Going from 1,500 K to 3,000 K, the average energy of a red oscillator goes up about 1,000-fold, whereas that of a violet one goes up about 60,000-fold.
+Once they are all large enough, our eyes receive the whole mix and call it 'white'.
 
-### 1.1 From travelling waves to oscillators
+On average, a single blue oscillator never holds more energy than a single red one.
+But there are many more ways to fit short waves into a box than long ones, which is how blue light can still catch up (and why the hottest stars look bluish).
 
-Imagine light trapped between two reflecting walls at $x=0$ and $x=L$.
-We first want to understand which field patterns can live between them, before asking how much energy those patterns contain.
-For this purpose, we idealize the walls as perfect conductors.
+Now let's create a box and place a wall opposite of our original wall.
+Let us also think about the neighboring particle setup further up in the text.
+It said that if an electron gets excited, it will absorb the energy, therefore move faster and thus emit electromagnetic radiation itself again which it radiates off.
+
+{% include_relative html/2026-11-01-QuantumPhysics.html widget="hot-box" %}
+
+The immediate thing to notice is that once the second wall get's excited and the wave is essentially confined, it's starts to behave like a standing wave of sorts.
+
+So why do we end up with a standing wave and not just a big mess of waves running back and forth?
+
+The walls send the wave back and forth for a very large number of round trips, each one twice the length $L$ of the box.
+If a whole number of wavelengths fits into a round trip, crest lands on crest, lap after lap, and the wave builds up.
+If not, every lap arrives a bit more shifted than the one before, such that crests and troughs essentially cancel each other out.
+
+{% include_relative html/2026-11-01-QuantumPhysics.html widget="standing-wave" %}
+
+Living in Berlin, I go dancing to techno and I had some fun nights, days and nights again.
+Parallel to a DJ, there are also visual artists (VJ's) doing visuals to support the music.
+Starting in my third undergraduate semester as a assistant teacher for my program's Signals & Systems lecture, I noticed how even VJ's in techno clubs use signal processing to create stunning visuals.
+The animation above reminds me of that.
+
+But where does the 'eventually' come from?
+Our second wall starts out cold and keeps quite a bit of the energy for itself, so the returning wave is weaker than the outgoing one and the sum still travels a bit.
+Only when both walls are equally warm does each wall give back as much as it takes in, and there is no net flow of energy in either direction.
+
+In a real box we don't get one tidy wave but a huge number of standing waves on top of each other, whose heights keep jittering as countless atoms emit at random moments.
+Their fixed points stay put though, because those are dictated by the walls.
+
+
+### From travelling waves to oscillators
+
+The animations above mostly served the purpose of creating some intuition as to what happens when we heat up a box (without Schroedingers cat) and how a heated wall
+dispenses electromagnetic radiation due to the electrons moving.
+We'll now switch over to the walls being perfect conductors which metals are to a sufficient extent for all intents and purposes.
+That has the implication that since the electrons can move very, very freely through the metal.
+In a metal, electrons don't really belong to any particular atom, so they can swish around the metal at around 1,000 km/s.
+So as soon as we apply an electromagnetic field, the electrons almost instantaneously move in the electromagnetic field.
+Their movement along the field induces a second electromagnetic field of their own, almost instantaneously cancelling the original one.
+Inside the metal, the two electromagnetic fields add to nearly zero. on the outside, the electrons inverse field travels back as a reflection.
 
 #### Why reflection produces a standing wave
 
@@ -138,6 +179,8 @@ Only an integer number of half-wavelengths fits between the walls.
 Each allowed spatial pattern is a **mode**, and a general field in the cavity can be built by superposing these modes.
 The walls have selected the frequencies; they have not yet told us how strongly any mode is excited.
 
+{% include_relative html/2026-11-01-QuantumPhysics.html widget="what-is-a-mode" %}
+
 #### Why one mode is a harmonic oscillator
 
 Once we choose a mode, its spatial shape is fixed.
@@ -170,132 +213,13 @@ $$
 The two terms describe the exchange between the magnetic and electric contributions to the mode's energy, just as a mechanical oscillator exchanges kinetic and potential energy.
 When the electric field passes through zero, the mode's energy has not disappeared: it is stored in the magnetic field.
 
-Substituting the oscillating solution makes the total energy particularly clear:
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-\begin{align*}
-E_\nu
-&=\frac12\omega^2Q^2\sin^2(\omega t+\phi)
- +\frac12\omega^2Q^2\cos^2(\omega t+\phi)
-\\
-&=\frac12\omega^2Q^2.
-\end{align*}
-$$
-</div>
-
 Without energy exchange with its surroundings, the mode keeps this same total energy throughout its oscillation.
 A larger amplitude $Q$ means more energy, not a higher frequency.
 In classical physics, $Q$ can vary continuously, so the mode can store any nonnegative energy.
 **Discrete allowed frequencies do not imply discrete allowed energies.**
 That second kind of discreteness will be Planck's step.
 
-#### From individual oscillators to a radiation spectrum
-
-We now know what stores the energy: each independent field mode is an oscillator.
-To obtain a spectrum, we need both the number of modes near a frequency and the mean energy in each one.
-
-Moving to a cubic cavity with side length $L$, we need one integer for each spatial direction.
-The allowed frequencies become
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-\nu_{n_xn_yn_z}
-=
-\frac{c}{2L}
-\sqrt{n_x^2+n_y^2+n_z^2}.
-$$
-</div>
-
-This equation gives us a convenient picture.
-Ignoring boundary corrections for a large cavity, the spatial patterns correspond to points $(n_x,n_y,n_z)$ in the positive octant of an integer lattice; we will count their polarizations separately.
-All modes with frequencies below some $\nu$ sit inside an octant of a sphere whose radius is fixed by
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-\sqrt{n_x^2+n_y^2+n_z^2}
-\leq
-\frac{2L\nu}{c}
-\equiv R.
-$$
-</div>
-
-For a macroscopic cavity, these lattice points are packed densely enough that we can replace the point count by the volume of the octant.
-We then multiply by two because an electromagnetic wave has two independent polarizations:
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-\begin{align*}
-N(\nu)
-&\approx
-\underbrace{2}_{\text{polarizations}}
-\underbrace{\left(\frac18\right)}_{\text{positive octant}}
-\underbrace{\left(\frac{4\pi R^3}{3}\right)}_{\text{sphere}}
-\\
-&=
-2\left(\frac18\right)\frac{4\pi}{3}
-\left(\frac{2L\nu}{c}\right)^3
-\\
-&=
-\frac{8\pi L^3}{3c^3}\nu^3.
-\end{align*}
-$$
-</div>
-
-This counts every mode with frequency up to $\nu$.
-To count only the modes in a thin shell $d\nu$, we differentiate:
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-\begin{align*}
-dN
-&=
-\frac{dN}{d\nu}\,d\nu
-=
-\frac{8\pi L^3}{c^3}\nu^2\,d\nu.
-\end{align*}
-$$
-</div>
-
-Finally, divide by the cavity volume $V=L^3$.
-The number of modes per unit volume and per unit frequency is
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-\boxed{
-g(\nu)
-=
-\frac{1}{V}\frac{dN}{d\nu}
-=
-\frac{8\pi\nu^2}{c^3}.
-}
-$$
-</div>
-
-The $\nu^2$ is not a thermodynamic statement.
-It is pure geometry.
-Larger frequencies correspond to larger spheres in mode space, and the number of new lattice points in a thin shell grows like the surface area of that sphere.
-In plain language: there are many more high-frequency modes available than low-frequency ones.
-
-{% include_relative html/2026-11-01-QuantumPhysics.html widget="cavity-modes" %}
-
-Let $u(\nu,T)\,d\nu$ be the radiation energy per unit volume in the frequency interval $[\nu,\nu+d\nu]$ at temperature $T$.
-This **spectral energy density** is the number of available modes times their mean energy:
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-u(\nu,T)
-=
-\underbrace{\frac{8\pi\nu^2}{c^3}}_{\text{modes per volume and frequency}}
-\underbrace{\langle E_\nu\rangle}_{\text{mean energy per mode}}.
-$$
-</div>
-
-The mode count is done.
-What remains is to ask how much energy classical thermodynamics wants to place into each of these modes.
-This innocent-looking second factor is where things go wrong.
-
-### 1.2 Classical equipartition pays every mode, and the bill diverges
+### Classical equipartition pays every mode, and the bill diverges
 
 Now let the cavity walls exchange energy with the radiation until it reaches thermal equilibrium at temperature $T$.
 The perfectly reflecting walls were an idealization for finding the modes; weak absorption and emission allow those modes to thermalize without appreciably changing their spatial patterns.
@@ -364,53 +288,24 @@ Notice what disappeared: the frequency.
 A high-frequency mode does fluctuate with a smaller amplitude, since $\langle q^2\rangle\propto 1/\omega^2$, but its restoring force is larger by exactly the compensating factor $\omega^2$.
 Classical equipartition therefore pays every mode the same average wage $k_BT$, no matter how quickly it oscillates.
 
-Putting this result into the mode count from the previous section gives the Rayleigh-Jeans spectrum:
+So what does that mean for our box?
+The distance between the walls select which frequencies are allowed, namely $\nu_n = n c / 2L$, but while there is a lowest one, there is no highest one.
+We can always squeeze one more half-wave between the walls, and then one more, and one more.
 
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-\boxed{
-u_{\mathrm{RJ}}(\nu,T)
-=
-\frac{8\pi\nu^2}{c^3}k_BT.
-}
-$$
-</div>
-
-At small frequencies, this agrees with experiment.
-At large frequencies, it does the exact opposite of what is observed.
-The measured spectrum reaches a maximum and then drops towards zero, while the Rayleigh-Jeans prediction keeps growing as $\nu^2$.
-
-Let's make the problem explicit by temporarily refusing to count modes above some cutoff $\Lambda$.
-The total predicted energy density is then
-
+Classical physics doesn't care how short these waves get.
+The hot walls keep handing out energy until every single mode holds its average of $k_B T$, the slowest one just as much as the one with a billion half-waves.
+Thus the total energy in the box is
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
 \begin{align*}
-\frac{U_{\mathrm{RJ}}(\Lambda,T)}{V}
-&=
-\int_0^\Lambda u_{\mathrm{RJ}}(\nu,T)\,d\nu
-\\
-&=
-\frac{8\pi k_BT}{c^3}
-\int_0^\Lambda \nu^2\,d\nu
-\\
-&=
-\frac{8\pi k_BT}{3c^3}\Lambda^3.
+U = \underbrace{k_B T}_{\text{mode 1}} + \underbrace{k_B T}_{\text{mode 2}} + \underbrace{k_B T}_{\text{mode 3}} + \ldots = \infty.
 \end{align*}
 $$
 </div>
+The terms never get any smaller and there is no last one, so the sum just keeps growing.
+A warm box would contain an infinite amount of energy ... which it clearly doesn't.
 
-The cutoff was only put in by hand, so classical physics asks us to remove it again.
-Doing so gives
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-\lim_{\Lambda\rightarrow\infty}
-\frac{U_{\mathrm{RJ}}(\Lambda,T)}{V}
-=
-\infty.
-$$
-</div>
+In three dimensions it gets even more crowded at high frequencies, since the number of modes per volume near a frequency $\nu$ is $g(\nu) = 8 \pi \nu^2 / c^3$, which we will need again for Planck's law.
 
 No individual mode carries an infinite amount of energy.
 Every mode only gets the perfectly ordinary amount $k_BT$.
@@ -433,7 +328,7 @@ It turns a frequency into an energy through $h\nu$, which can then be compared w
 Historically, however, Planck did not start by declaring that energy equals $h\nu$ and working forward.
 He first found a formula that fit the spectrum and then worked backwards to the entropy that could produce it.
 
-### 1.3 Planck makes the energy ledger countable
+### Planck makes the energy ledger countable
 
 The modern version of the story is almost suspiciously clean:
 
