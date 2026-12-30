@@ -58,7 +58,11 @@ Drag the slider in the animation above and watch the waves.
 At room temperature essentially everything is infrared, which our eyes simply can't see.
 There are some funky animals out there that are apparently able to 'see' in the infrared spectrum, like pit vipers, which do it with little pits on their face rather than with their eyes.
 As we heat up the wall, red is the first visible color to show up because it has the lowest frequency of all the colors we can see.
-It turns out that the faster an oscillator swings, the bigger the smallest chunk of energy it can accept, which is what Max Planck figured out and where we are headed.
+In modern terms, one photon at frequency $\nu$ carries the energy $E=h\nu=hc/\lambda$.
+Red has the longest wavelength $\lambda$ and therefore the smallest energy per photon among all visible colors.
+At lower temperatures, these cheaper excitations are less strongly suppressed than green and blue ones, so the visible tail of the thermal radiation first appears red.
+This is only the energy per photon, not the total energy of a red beam, which can still be large if it contains many photons.
+That frequency-dependent energy step is what Max Planck figured out and where we are headed.
 
 But red doesn't stop there.
 With more heat all waves keep growing, and green and blue grow much faster than red.
@@ -185,7 +189,289 @@ The walls have selected the frequencies; they have not yet told us how strongly 
 
 Once we choose a mode, its spatial shape is fixed.
 The only thing left to evolve is its amplitude.
-After a convenient normalization, we can describe that amplitude with one coordinate $q(t)$, whose equation of motion is
+
+Where does its equation of motion come from?
+Inside the empty cavity, the electric field obeys the wave equation,
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+\frac{\partial^2\mathcal E(x,t)}{\partial t^2}
+=
+c^2\frac{\partial^2\mathcal E(x,t)}{\partial x^2}.
+\end{align*}
+$$
+</div>
+
+Why is the spatial shape a sine in the first place?
+
+<details markdown="1" style="margin: 1.25em 0; padding: 0.75em 1em; border: 1px solid #dce5e9; border-radius: 6px;">
+<summary><strong>From the wave equation to a sine-shaped mode</strong></summary>
+
+We start by looking for a solution whose dependence on space and time can be separated,
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+\mathcal E(x,t)
+=
+X(x)T(t).
+\end{align*}
+$$
+</div>
+
+Putting this product into the wave equation gives
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+X(x)\ddot T(t)
+&=
+c^2X''(x)T(t),
+\\
+\frac{\ddot T(t)}{c^2T(t)}
+&=
+\frac{X''(x)}{X(x)}.
+\end{align*}
+$$
+</div>
+
+The left side depends only on time and the right side depends only on space.
+They can be equal for every $x$ and $t$ only if both are equal to the same constant.
+We write this constant as $-k^2$, which leaves us with two ordinary differential equations,
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+\frac{\ddot T(t)}{c^2T(t)}
+&=
+\frac{X''(x)}{X(x)}
+=
+-k^2,
+\\
+X''(x)+k^2X(x)
+&=
+0,
+\\
+\ddot T(t)+c^2k^2T(t)
+&=
+0.
+\end{align*}
+$$
+</div>
+
+Why the minus sign?
+Choosing zero gives a linear spatial function, while choosing a positive constant gives exponential functions.
+Either shape can vanish at both walls only by vanishing everywhere, so neither produces a nontrivial cavity mode.
+
+To solve the remaining spatial equation, try $X(x)=e^{rx}$.
+Here $r$ is an unknown constant, not another coordinate.
+Since the exponent $rx$ must be dimensionless, $r$ has units of inverse length.
+The exponential is useful because differentiating it twice only pulls down two factors of $r$,
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+X''(x)
+&=
+r^2e^{rx}.
+\end{align*}
+$$
+</div>
+
+Substituting this trial function into the spatial equation gives the characteristic equation
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+X''(x)+k^2X(x)
+&=
+r^2e^{rx}+k^2e^{rx}
+\\
+&=
+(r^2+k^2)e^{rx}
+=
+0,
+\\
+r^2+k^2
+&=
+0,
+\\
+r
+&=
+\pm ik.
+\end{align*}
+$$
+</div>
+
+The roots are imaginary, so the two solutions $e^{ikx}$ and $e^{-ikx}$ oscillate instead of growing or shrinking.
+Here $i$ is the imaginary unit with $i^2=-1$.
+
+Why do these complex exponentials give us sine and cosine?
+Start from the Taylor series of the exponential and separate its even and odd powers,
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+e^{i\theta}
+&=
+\sum_{n=0}^{\infty}\frac{(i\theta)^n}{n!}
+\\
+&=
+\left(
+1-\frac{\theta^2}{2!}+\frac{\theta^4}{4!}-\ldots
+\right)
++
+i\left(
+\theta-\frac{\theta^3}{3!}+\frac{\theta^5}{5!}-\ldots
+\right)
+\\
+&=
+\cos(\theta)+i\sin(\theta).
+\end{align*}
+$$
+</div>
+
+The real bracket is exactly the Taylor series of $\cos(\theta)$, while the imaginary bracket is the Taylor series of $\sin(\theta)$.
+Replacing $\theta$ by $-\theta$ gives the second identity,
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+e^{i\theta}
+&=
+\cos(\theta)+i\sin(\theta),
+\\
+e^{-i\theta}
+&=
+\cos(\theta)-i\sin(\theta).
+\end{align*}
+$$
+</div>
+
+Adding and subtracting these two equations recovers the real functions,
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+\cos(\theta)
+&=
+\frac{e^{i\theta}+e^{-i\theta}}{2},
+\\
+\sin(\theta)
+&=
+\frac{e^{i\theta}-e^{-i\theta}}{2i}.
+\end{align*}
+$$
+</div>
+
+With $\theta=kx$, the general combination of the two exponential solutions can therefore be rewritten, using new constants $A$ and $B$, as the real-valued spatial function
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+X(x)
+=
+A\cos(kx)+B\sin(kx).
+\end{align*}
+$$
+</div>
+
+The conducting walls require $X(0)=X(L)=0$.
+The first wall removes the cosine term,
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+X(0)
+&=
+A\cos(0)+B\sin(0)
+\\
+&=
+A
+=
+0.
+\end{align*}
+$$
+</div>
+
+The second wall then requires
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+X(L)
+&=
+B\sin(kL)
+=
+0.
+\end{align*}
+$$
+</div>
+
+We don't want the trivial solution $B=0$, since that would mean there is no field at all.
+Thus $\sin(kL)=0$, which happens only when $kL$ is an integer multiple of $\pi$,
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+k_nL
+&=
+n\pi,
+\\
+k_n
+&=
+\frac{n\pi}{L},
+\\
+X_n(x)
+&=
+B_n\sin\left(\frac{n\pi x}{L}\right)
+=
+B_n\sin(k_nx).
+\end{align*}
+$$
+</div>
+
+The constant $B_n$ can be absorbed into the time-dependent amplitude.
+Calling that complete amplitude $q_n(t)$ gives $\mathcal E_n(x,t)=q_n(t)\sin(k_nx)$, which is exactly the form used below.
+
+Okay, but enough of waves and wave function, let's get back to business.
+
+</details>
+
+For mode $n$, the walls have already selected the spatial shape $\sin(k_nx)$, while $q_n(t)$ tells us how strongly that pattern is excited,
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+\mathcal E_n(x,t)
+=
+q_n(t)\sin(k_nx).
+\end{align*}
+$$
+</div>
+
+Putting this mode into the wave equation gives
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+\ddot q_n(t)\sin(k_nx)
+&=
+c^2q_n(t)\frac{\partial^2}{\partial x^2}\sin(k_nx)
+\\
+&=
+-c^2k_n^2q_n(t)\sin(k_nx),
+\\
+\ddot q_n(t)+c^2k_n^2q_n(t)
+&=
+0.
+\end{align*}
+$$
+</div>
+
+The shared spatial pattern $\sin(k_nx)$ factors out, leaving only an equation for the mode amplitude.
+Since $\omega_n=ck_n$, and dropping the subscript now that we are looking at one mode, we obtain
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
@@ -210,6 +496,52 @@ E_\nu(q,p)=\frac12p^2+\frac12\omega^2q^2.
 $$
 </div>
 
+This is exactly the Hamiltonian of a harmonic oscillator whose mass has been normalized to one.
+The Hamiltonian is the total energy written as a function of the phase-space coordinates $(q,p)$.
+For an oscillator with mass $m$, generalized position $q$, conjugate momentum $p$ and frequency $\omega$, it is
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+H(q,p)
+&=
+\underbrace{\frac{p^2}{2m}}_{\text{kinetic energy}}
++
+\underbrace{\frac12m\omega^2q^2}_{\text{potential energy}}.
+\end{align*}
+$$
+</div>
+
+The normalization of the field mode absorbs its effective mass into $q$ and $p$, which sets $m=1$ and turns this Hamiltonian into equation (4).
+Here $q$ is a **generalized position**: it measures the amplitude of the electromagnetic mode rather than the location of a physical object.
+Its conjugate momentum is $p=\dot q$ in this normalization.
+
+Hamilton's equations now give
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+\dot q
+&=
+\frac{\partial H}{\partial p}
+=
+p,
+\\
+\dot p
+&=
+-\frac{\partial H}{\partial q}
+=
+-\omega^2q,
+\\
+\ddot q
+&=
+-\omega^2q.
+\end{align*}
+$$
+</div>
+
+Rearranging the final line gives $\ddot q+\omega^2q=0$, so the Hamiltonian in equation (4) produces exactly the oscillator dynamics in equation (3).
+
 The two terms describe the exchange between the magnetic and electric contributions to the mode's energy, just as a mechanical oscillator exchanges kinetic and potential energy.
 When the electric field passes through zero, the mode's energy has not disappeared: it is stored in the magnetic field.
 
@@ -221,9 +553,11 @@ That second kind of discreteness will be Planck's step.
 
 ### Classical equipartition pays every mode, and the bill diverges
 
-Now let the cavity walls exchange energy with the radiation until it reaches thermal equilibrium at temperature $T$.
-The perfectly reflecting walls were an idealization for finding the modes; weak absorption and emission allow those modes to thermalize without appreciably changing their spatial patterns.
-This equilibrium cavity radiation is the blackbody radiation whose spectrum we want to predict.
+Until now we treated the walls as perfect mirrors because that made the allowed standing waves easy to find.
+Real walls also absorb and emit a little light.
+Given enough time, this back and forth reaches a balance: on average, the walls emit as much energy as they absorb, and the light reaches the same temperature $T$.
+The standing-wave shapes stay the same, but the amount of energy stored at each frequency can change.
+This final mix of light is blackbody radiation, whose spectrum we now want to calculate.
 
 The walls act as a heat bath for our oscillators.
 We already know each mode's energy function $E_\nu(q,p)=\frac12p^2+\frac12\omega^2q^2$; what we need now is the probability of finding it at a particular $(q,p)$.
@@ -248,22 +582,34 @@ Reading off their variances gives
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
-\langle p^2\rangle=k_BT,
+\mathbb{V}[p] = \mathbb{E}[p^2]=k_BT,
 \qquad
-\langle q^2\rangle=\frac{k_BT}{\omega^2}.
+\mathbb{V}[q] = \mathbb{E}[q^2]=\frac{k_BT}{\omega^2}.
 $$
 </div>
 
-We can now put those variances back into the two pieces of the oscillator energy:
+These are two contributions to the energy of the same mode, not two different modes.
+The first piece, $\frac12p^2$, is the momentum or kinetic-like part.
+Since $p=\dot q$, it is large when the mode amplitude is changing quickly.
+For our electromagnetic mode, this term tracks the energy stored in the magnetic field.
+
+The second piece, $\frac12\omega^2q^2$, is the position or potential-like part.
+It is large when the electric-field amplitude $q$ is far from zero.
+At a turning point, $q$ is largest and $p=0$, so the energy sits entirely in this piece.
+A quarter-period later, $q=0$ and $p$ is largest, so the same energy has moved into the momentum piece.
+
+Thermal equilibrium does not stop this back and forth.
+It tells us the average size of each fluctuating piece.
+We can now put the two variances back into their corresponding energy terms:
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
 \begin{align*}
-\left\langle\frac12p^2\right\rangle
+\mathbb{E}\left[\frac12p^2\right]
 &=
 \frac12k_BT,
 \\
-\left\langle\frac12\omega^2q^2\right\rangle
+\mathbb{E}\left[\frac12\omega^2q^2\right]
 &=
 \frac12\omega^2\frac{k_BT}{\omega^2}
 =
@@ -276,47 +622,155 @@ Each quadratic degree of freedom receives $\frac12k_BT$, so one electromagnetic 
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
-\boxed{
-\langle E_\nu\rangle_{\text{classical}}
-=
+\begin{aligned}
+\mathbb{E}_{\text{classical}}[E_\nu]
+&=
+\mathbb{E}\left[
+\frac12p^2+\frac12\omega^2q^2
+\right]
+\\
+&=
+\frac12\mathbb{E}[p^2]
++
+\frac12\omega^2\mathbb{E}[q^2]
+\\
+&=
+\frac12k_BT
++
+\frac12\omega^2\frac{k_BT}{\omega^2}
+\\
+&=
 k_BT.
-}
+\end{aligned}
 $$
 </div>
 
-Notice what disappeared: the frequency.
-A high-frequency mode does fluctuate with a smaller amplitude, since $\langle q^2\rangle\propto 1/\omega^2$, but its restoring force is larger by exactly the compensating factor $\omega^2$.
+What's interesting is that this is independent of the original frequency of the oscillator.
+This is also known as the equipartition principle.
+It means that energy is distributed equally on average, not that every snapshot is perfectly even.
+A temporary fluctuation can put more energy into one mode, but no mode keeps that advantage over time.
+A high-frequency mode does fluctuate with a smaller amplitude, since $\mathbb{E}[q^2]\propto 1/\omega^2$, but its restoring force is larger by exactly the compensating factor $\omega^2$.
 Classical equipartition therefore pays every mode the same average wage $k_BT$, no matter how quickly it oscillates.
+In plain English, every mode receives the same average energy even though the waves do not all swing with the same amplitude.
 
 So what does that mean for our box?
-The distance between the walls select which frequencies are allowed, namely $\nu_n = n c / 2L$, but while there is a lowest one, there is no highest one.
+The distance between the walls selects which frequencies are allowed, namely $\nu_n = n c / 2L$, but while there is a lowest one, there is no highest one.
 We can always squeeze one more half-wave between the walls, and then one more, and one more.
 
-Classical physics doesn't care how short these waves get.
-The hot walls keep handing out energy until every single mode holds its average of $k_B T$, the slowest one just as much as the one with a billion half-waves.
-Thus the total energy in the box is
+The cavity already allows all of these modes; heating does not create them.
+At this point it is tempting to say that all oscillators are equally probable, but that is not quite the statement.
+Every allowed mode already exists, while its amplitude and energy fluctuate.
+For one classical mode, the energy $E$ follows the Boltzmann distribution
+
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
 \begin{align*}
-U = \underbrace{k_B T}_{\text{mode 1}} + \underbrace{k_B T}_{\text{mode 2}} + \underbrace{k_B T}_{\text{mode 3}} + \ldots = \infty.
+p_\nu(E)
+&=
+\underbrace{\frac{1}{k_BT}}_{\text{normalization}}
+\exp\left(-\frac{E}{k_BT}\right),
+\qquad E\geq 0.
 \end{align*}
 $$
 </div>
-The terms never get any smaller and there is no last one, so the sum just keeps growing.
-A warm box would contain an infinite amount of energy ... which it clearly doesn't.
 
-In three dimensions it gets even more crowded at high frequencies, since the number of modes per volume near a frequency $\nu$ is $g(\nu) = 8 \pi \nu^2 / c^3$, which we will need again for Planck's law.
+Large energies in one particular mode are therefore exponentially unlikely.
+The infinity is not hiding inside one oscillator.
+But the average of this distribution is
 
-No individual mode carries an infinite amount of energy.
-Every mode only gets the perfectly ordinary amount $k_BT$.
-The infinity appears because classical physics combines two individually harmless statements:
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+\mathbb{E}[E_\nu]
+&=
+\int_0^\infty
+E\,
+\frac{1}{k_BT}
+\exp\left(-\frac{E}{k_BT}\right)
+dE
+\\
+&=
+k_BT,
+\end{align*}
+$$
+</div>
 
-- electromagnetic modes exist at arbitrarily high frequencies;
-- every one of those modes receives the same nonzero mean energy.
+which is the same frequency-independent result we obtained from the two quadratic terms above.
 
-Worse still, the number of available modes grows as $\nu^2$.
-We are not only paying infinitely many modes; the number of modes on the payroll grows as we move to higher frequencies.
+Now let's temporarily stop counting after $N$ modes.
+The expected total energy is then simply
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+U_N
+&=
+\sum_{n=1}^{N}\mathbb{E}[E_n]
+\\
+&=
+\underbrace{k_BT+k_BT+\ldots+k_BT}_{N\text{ modes}}
+\\
+&=
+Nk_BT.
+\end{align*}
+$$
+</div>
+
+Each individual payment is finite.
+The problem appears when classical electromagnetism lets us remove the cutoff and take $N\rightarrow\infty$.
+It is like paying \\$1 into infinitely many accounts.
+
+In three dimensions the divergence is even faster because the number of available electromagnetic modes grows with frequency.
+Including the two polarizations, the number of modes in the interval from $\nu$ to $\nu+d\nu$ is
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+g(\nu)d\nu
+&=
+\frac{8\pi V\nu^2}{c^3}d\nu.
+\end{align*}
+$$
+</div>
+
+If we only count frequencies up to some temporary cutoff $\nu_{\max}$, equipartition predicts
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+U(\nu_{\max})
+&=
+\int_0^{\nu_{\max}}
+\underbrace{k_BT}_{\text{energy per mode}}
+\underbrace{\frac{8\pi V\nu^2}{c^3}}_{\text{modes per frequency}}
+d\nu
+\\
+&=
+\frac{8\pi Vk_BT}{3c^3}\nu_{\max}^3
+\\
+&\xrightarrow{\nu_{\max}\rightarrow\infty}
+\infty.
+\end{align*}
+$$
+</div>
+
+So what role does the heat bath play?
+It fixes the temperature $T$ while we ask what thermal equilibrium should look like.
+For every finite cutoff, the bath would only have to supply a finite energy.
+But as we count more of the modes that classical theory already contains, the required energy keeps growing without bound.
+Maintaining the same nonzero temperature after removing the cutoff would therefore require the idealized bath to supply unlimited energy.
+
+A real heat bath cannot do that, of course.
+The conclusion is not that a real box literally fills with infinite energy.
+The conclusion is that classical electromagnetism and equipartition cannot produce a finite thermal equilibrium at nonzero temperature.
+That failure is the actual catastrophe.
+
+{% include_relative html/2026-11-01-QuantumPhysics.html widget="equipartition-modes" %}
+
+The resulting Rayleigh-Jeans spectrum therefore grows as $\nu^2$: higher-frequency intervals contain more modes, while classical equipartition still assigns $k_BT$ to each one.
 Ehrenfest later gave this failure its memorable name: the **ultraviolet catastrophe**.
+
+{% include_relative html/2026-11-01-QuantumPhysics.html widget="uv-spectrum" %}
 
 This is not the sort of disagreement one repairs with a missing factor of $2$ or $\pi$.
 The measured spectrum contains a temperature-dependent crossover: above some frequency, thermal excitation becomes increasingly unlikely.
@@ -328,7 +782,7 @@ It turns a frequency into an energy through $h\nu$, which can then be compared w
 Historically, however, Planck did not start by declaring that energy equals $h\nu$ and working forward.
 He first found a formula that fit the spectrum and then worked backwards to the entropy that could produce it.
 
-### Planck makes the energy ledger countable
+### Planck: What if, hypothetically speaking, energy was discrete?
 
 The modern version of the story is almost suspiciously clean:
 
@@ -896,7 +1350,7 @@ The logarithmic derivative of $Z_\nu$ gives the mean energy:
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
 \begin{align*}
-\langle E_\nu\rangle
+\mathbb{E}[E_\nu]
 &=
 -\frac{\partial}{\partial\beta}\ln Z_\nu
 \\
@@ -934,7 +1388,7 @@ Many levels are populated, and $e^x-1\approx x$ gives
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
-\langle E_\nu\rangle
+\mathbb{E}[E_\nu]
 \approx
 \frac{h\nu}{h\nu/k_BT}
 =
@@ -949,7 +1403,7 @@ For $x\gg1$, even the first step costs much more than the heat bath typically ha
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
-\langle E_\nu\rangle
+\mathbb{E}[E_\nu]
 \approx
 h\nu e^{-h\nu/k_BT}.
 $$
@@ -968,7 +1422,7 @@ $$
 \begin{align*}
 u(\nu,T)
 &=
-g(\nu)\,\langle E_\nu\rangle
+g(\nu)\,\mathbb{E}[E_\nu]
 \\
 &=
 \frac{8\pi\nu^2}{c^3}

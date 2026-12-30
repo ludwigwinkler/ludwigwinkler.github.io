@@ -2354,6 +2354,423 @@
 })();
 </script>
 
+{% elsif include.widget == "equipartition-modes" %}
+<style>
+  #equipartition-modes-widget { margin: 30px 0; padding: 14px; color: #243340; background: #fff; border: 1px solid #dce5e9; border-radius: 12px; box-shadow: 0 12px 30px rgba(36, 51, 64, 0.06); font: 400 14px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  #equipartition-modes-widget .em-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #equipartition-modes-widget h4,
+  #equipartition-modes-widget h5 { margin: 0; color: #243340; font: 700 16px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0; text-transform: none; }
+  #equipartition-modes-widget h5 { margin-bottom: 8px; font-size: 14px; }
+  #equipartition-modes-widget h5 small { display: block; color: #647783; font-size: 12px; font-weight: 400; }
+  #equipartition-modes-widget .em-step { margin-top: 18px; }
+  #equipartition-modes-widget .em-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 10px; }
+  #equipartition-modes-widget canvas { display: block; width: 100%; height: 276px; background: #0b1220; border-radius: 8px; }
+  #equipartition-modes-widget [data-em-count] { height: 290px; }
+  #equipartition-modes-widget p { margin: 8px 0 0; color: #647783; font-size: 13px; text-align: left; }
+  #equipartition-modes-widget button { flex: none; height: auto; margin: 0; padding: 8px 14px; color: #243340 !important; background: #fff; border: 1px solid #dce5e9; border-radius: 6px; box-shadow: none; font: 600 12px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0; text-transform: none; cursor: pointer; }
+  #equipartition-modes-widget button:focus-visible { outline: 3px solid #4f9fa8; outline-offset: 2px; }
+  #equipartition-modes-widget [hidden] { display: none; }
+</style>
+
+<div id="equipartition-modes-widget" role="group" aria-labelledby="equipartition-modes-title">
+  <div class="em-head">
+    <h4 id="equipartition-modes-title">One \(k_BT\) for every mode</h4>
+    <button type="button" hidden>Pause</button>
+  </div>
+  <noscript><p>The pictures need JavaScript. Classical equipartition gives every mode the same average energy k<sub>B</sub>T and there is no last mode, so its spectrum keeps rising. The measured spectrum peaks and falls off instead.</p></noscript>
+  <div data-em-story hidden>
+    <div class="em-step">
+      <div class="em-pair">
+        <div>
+          <h5>What's happening <small>equal average energy</small></h5>
+          <canvas role="img" aria-label="Modes 1, 2 and 3 each hold an average energy of k B T. The higher modes swing faster but less far."></canvas>
+        </div>
+        <div>
+          <h5>What's not happening ... <small>one lasting energy pocket</small></h5>
+          <canvas role="img" aria-label="The same total energy, but mode 1 keeps almost all of it while modes 2 and 3 barely move."></canvas>
+        </div>
+      </div>
+      <p>Both sides hold \(3k_BT\) in total. On the left every mode averages \(k_BT\), so the higher ones swing faster but less far. On the right mode 1 keeps almost everything. A lopsided moment like that can happen, but it doesn't last.</p>
+    </div>
+    <div class="em-step">
+      <h5>What happens next <small>one more allowed mode, another \(k_BT\)</small></h5>
+      <canvas data-em-count role="img" aria-label="Modes 1 to 3, and a fourth row which stands for the higher modes, with more nodes and shorter wavelengths. Every mode gets k B T, so the total keeps growing."></canvas>
+      <p>For the long waves at the top classical physics does just fine. But the fourth row never runs out: every new mode \(n=4,5,\ldots\) brings one more node, a shorter wavelength \(\lambda_n=2L/n\to0\) and another \(k_BT\). So the total energy \(U\) grows without bound.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById("equipartition-modes-widget");
+  const story = root.querySelector("[data-em-story]");
+  const button = root.querySelector("button");
+  const [equal, pocket, count] = root.querySelectorAll("canvas");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const COLORS = ["#ffab5c", "#3ddc84", "#7fb2ff", "#b997ff"];   // modes 1, 2, 3 and the fourth row
+  const FADED = "rgba(255,255,255,0.7)";
+  const PERIOD = 4;     // seconds for one swing of mode 1, mode n swings n times as fast
+  const HIGHEST = 10;   // the fourth row steps from mode 4 up to this one
+  const STEP = 0.9;     // seconds per mode
+  const HOLD = 2.5;     // seconds on the highest one
+
+  let time = 0.3;       // seconds
+  let paused = false, visible = false, frame = 0, last = 0;
+
+  // how far mode n is swung out right now, between -1 and 1
+  const swing = n => still ? 1 : Math.cos(2 * Math.PI * n * time / PERIOD + n);
+
+  // sizes the canvas for the screen, which also empties it
+  function surface(canvas) {
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    const sharpness = Math.min(window.devicePixelRatio, 2);
+    canvas.width = Math.round(width * sharpness);
+    canvas.height = Math.round(height * sharpness);
+    const ctx = canvas.getContext("2d");
+    ctx.scale(sharpness, sharpness);
+    ctx.lineCap = ctx.lineJoin = "round";
+    ctx.font = `${width < 500 ? 11 : 12}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+    return { ctx, width, height };
+  }
+
+  // fillText which sets the B of "k_BT" as a subscript
+  function write(ctx, text, x, y, color, align = "left") {
+    const font = ctx.font;
+    const low = font.replace(/\d+px/, "8px");
+    const pieces = text.split(/(_B)/).map(piece => {
+      const sub = piece === "_B";
+      const part = sub ? "B" : piece;
+      ctx.font = sub ? low : font;
+      return { part, sub, width: ctx.measureText(part).width };
+    });
+    const total = pieces.reduce((sum, { width }) => sum + width, 0);
+    let at = align === "right" ? x - total : align === "center" ? x - total / 2 : x;
+    ctx.fillStyle = color;
+    pieces.forEach(({ part, sub, width }) => {
+      ctx.font = sub ? low : font;
+      ctx.fillText(part, at, sub ? y + 3 : y);
+      at += width;
+    });
+    ctx.font = font;
+  }
+
+  function line(ctx, points, color, width) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    points.forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.stroke();
+  }
+
+  function dot(ctx, x, y, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, 2.5, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+
+  function walls(ctx, left, length, height) {
+    ctx.fillStyle = "#33415c";
+    ctx.fillRect(left - 5, 6, 5, height);
+    ctx.fillRect(left + length, 6, 5, height);
+  }
+
+  // mode n between the walls: where it rests, the range it swings through, where it is now and its nodes
+  function mode(ctx, n, left, length, y, amplitude, color) {
+    const shape = factor => Array.from({ length: 121 }, (_, i) =>
+      [left + i / 120 * length, y - factor * amplitude * Math.sin(n * Math.PI * i / 120)]);
+    line(ctx, [[left, y], [left + length, y]], "rgba(255,255,255,0.16)", 1);
+    ctx.globalAlpha = 0.5;
+    ctx.setLineDash([2, 5]);
+    line(ctx, shape(1), color, 1);
+    line(ctx, shape(-1), color, 1);
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    line(ctx, shape(swing(n)), color, 3);
+    for (let k = 0; k <= n; k++) dot(ctx, left + k * length / n, y, "#fff");
+  }
+
+  // modes 1 to 3 with the given energies in units of k_BT
+  function box(canvas, energies) {
+    const { ctx, width, height } = surface(canvas);
+    const left = 12, length = width - 2 * left;
+    walls(ctx, left, length, height - 12);
+    energies.forEach((energy, i) => {
+      const n = i + 1, top = i * height / 3, color = COLORS[i];
+      write(ctx, `mode ${n}`, left + 5, top + 18, color);
+      write(ctx, `${energy} k_BT`, left + length - 5, top + 18, color, "right");
+      ctx.fillStyle = "rgba(255,255,255,0.13)";
+      ctx.fillRect(left + 5, top + 24, length - 10, 4);
+      ctx.fillStyle = color;
+      ctx.fillRect(left + 5, top + 24, (length - 10) * energy / 3, 4);   // share of the total, 3 k_BT
+      // at equal energy, a mode which swings n times as fast only gets 1/n as far
+      mode(ctx, n, left, length, top + 61, 30 * Math.sqrt(energy / 2.9) / n, color);
+    });
+  }
+
+  // modes 1 to 3 stay and the fourth row steps through the higher ones, each of them with k_BT
+  function counting() {
+    const { ctx, width, height } = surface(count);
+    const left = width < 500 ? 80 : 96, length = width - left - 58;
+    const fourth = still ? 7 : Math.min(HIGHEST, 4 + Math.floor(time % ((HIGHEST - 4) * STEP + HOLD) / STEP));
+    walls(ctx, left, length, height - 32);
+    [[1, 40], [2, 100], [3, 160], [fourth, 236]].forEach(([n, y], i) => {
+      write(ctx, `mode ${n}`, 8, y - 3, COLORS[i]);
+      write(ctx, `λ = ${n === 1 ? "2L" : n === 2 ? "L" : `2L / ${n}`}`, 8, y + 13, FADED);
+      mode(ctx, n, left, length, y, 28 / n, COLORS[i]);
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
+      ctx.fillRect(width - 46, y - 11, 40, 22);
+      write(ctx, "k_BT", width - 26, y + 4, "#fff", "center");
+    });
+    [190, 198, 206].forEach(y => dot(ctx, left + length / 2, y, FADED));
+    write(ctx, still || fourth === HIGHEST ? `U = ${fourth} k_BT so far, and n keeps going` : `modes 1 to ${fourth}:  U = ${fourth} k_BT`, 8, height - 10, "#fff");
+  }
+
+  function draw() {
+    box(equal, [1, 1, 1]);
+    box(pocket, [2.9, 0.05, 0.05]);
+    counting();
+  }
+
+  function tick(now) {
+    time += Math.min((now - last) / 1000, 0.05);
+    last = now;
+    draw();
+    frame = requestAnimationFrame(tick);
+  }
+
+  // the modes only move while the widget is on screen and not paused
+  function run() {
+    cancelAnimationFrame(frame);
+    if (visible && !paused) {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  story.hidden = false;
+  new ResizeObserver(draw).observe(story);
+  if (still) return;
+
+  button.hidden = false;
+  button.addEventListener("click", () => {
+    paused = !paused;
+    button.textContent = paused ? "Continue" : "Pause";
+    run();
+  });
+  new IntersectionObserver(entries => {
+    visible = entries.at(-1).isIntersecting;
+    run();
+  }).observe(root);
+})();
+</script>
+
+{% elsif include.widget == "uv-spectrum" %}
+<style>
+  #uv-spectrum-widget { margin: 30px 0; padding: 14px; color: #243340; background: #fff; border: 1px solid #dce5e9; border-radius: 12px; box-shadow: 0 12px 30px rgba(36, 51, 64, 0.06); font: 400 14px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  #uv-spectrum-widget .uv-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  #uv-spectrum-widget h4 { margin: 0; color: #243340; font: 700 16px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0; text-transform: none; }
+  #uv-spectrum-widget canvas { display: block; width: 100%; height: 360px; background: #0b1220; border-radius: 8px; }
+  #uv-spectrum-widget p { margin: 10px 0 0; color: #647783; font-size: 13px; text-align: left; }
+  #uv-spectrum-widget button { flex: none; height: auto; margin: 0; padding: 8px 14px; color: #243340 !important; background: #fff; border: 1px solid #dce5e9; border-radius: 6px; box-shadow: none; font: 600 12px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0; text-transform: none; cursor: pointer; }
+  #uv-spectrum-widget button:focus-visible { outline: 3px solid #4f9fa8; outline-offset: 2px; }
+  @media (max-width: 600px) {
+    #uv-spectrum-widget canvas { height: 330px; }
+  }
+</style>
+
+<div id="uv-spectrum-widget" role="group" aria-labelledby="uv-spectrum-title">
+  <div class="uv-head">
+    <h4 id="uv-spectrum-title">From cavity modes to the spectrum</h4>
+    <button type="button" hidden>Pause</button>
+  </div>
+  <canvas role="img" aria-label="Classical and measured blackbody spectra. The measured spectrum changes from orange through green and blue to purple as frequency rises, matching the miniature standing-wave modes along the frequency axis."></canvas>
+  <p><strong>The colored waves under the axis are the same cavity modes as above.</strong> Moving right adds nodes, raises the frequency and shortens the wavelength. The measured spectrum changes color accordingly, from long orange waves through green and blue to short purple waves. Classical physics predicts the dashed orange spectrum continuing upward instead. The vertical scale is compressed so both curves remain visible.</p>
+  <noscript><p>Enable JavaScript to animate the mode-colored frequency axis. The classical spectrum rises without bound, whereas the measured spectrum reaches a finite peak and then falls.</p></noscript>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById("uv-spectrum-widget");
+  if (!root) return;
+  const canvas = root.querySelector("canvas");
+  const button = root.querySelector("button");
+  const ctx = canvas.getContext("2d");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const COLORS = ["#ffab5c", "#3ddc84", "#7fb2ff", "#b997ff"];
+  const MODE_COUNT = 7;
+  let time = 0.4;
+  let paused = false, visible = false, frame = 0, last = 0;
+
+  function surface() {
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    const sharpness = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * sharpness);
+    canvas.height = Math.round(height * sharpness);
+    ctx.setTransform(sharpness, 0, 0, sharpness, 0, 0);
+    ctx.lineCap = ctx.lineJoin = "round";
+    ctx.font = `${width < 500 ? 10 : 11}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+    return { width, height };
+  }
+
+  function line(points, color, width, dash = []) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    points.forEach(([x, y], index) => index ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function dot(x, y, radius, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+
+  function colorForMode(n) {
+    return n <= 3 ? COLORS[n - 1] : COLORS[3];
+  }
+
+  function miniatureMode(n, center, y, width, phase) {
+    const left = center - width / 2;
+    const amplitude = 6;
+    const color = colorForMode(n);
+    const points = Array.from({ length: 61 }, (_, index) => {
+      const u = index / 60;
+      return [left + u * width, y - amplitude * phase * Math.sin(n * Math.PI * u)];
+    });
+    ctx.fillStyle = "#33415c";
+    ctx.fillRect(left - 2, y - 10, 2, 20);
+    ctx.fillRect(left + width, y - 10, 2, 20);
+    line(points, color, 2);
+    for (let node = 0; node <= n; node++) dot(left + node * width / n, y, 1.4, "#fff");
+  }
+
+  function draw() {
+    const { width, height } = surface();
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = "#0b1220";
+    ctx.fillRect(0, 0, width, height);
+
+    const left = width < 500 ? 38 : 52;
+    const right = width - 18;
+    const top = 28;
+    const bottom = height - 108;
+    const plotWidth = right - left;
+    const plotHeight = bottom - top;
+    const xMax = 8;
+    const cycle = time % 9;
+    const reveal = still ? 1 : Math.min(1, cycle / 5);
+    const px = x => left + x / xMax * plotWidth;
+    const compressed = value => Math.log1p(10 * value);
+    const maximum = compressed(xMax * xMax);
+    const py = value => bottom - compressed(value) / maximum * plotHeight;
+    const measured = x => x < 0.001 ? x * x : x ** 3 / Math.expm1(x);
+    const measuredGradient = ctx.createLinearGradient(left, 0, right, 0);
+    measuredGradient.addColorStop(0, COLORS[0]);
+    measuredGradient.addColorStop(0.25, COLORS[1]);
+    measuredGradient.addColorStop(0.48, COLORS[2]);
+    measuredGradient.addColorStop(0.68, COLORS[3]);
+    measuredGradient.addColorStop(1, COLORS[3]);
+    const measuredFill = ctx.createLinearGradient(left, 0, right, 0);
+    measuredFill.addColorStop(0, "rgba(255,171,92,0.16)");
+    measuredFill.addColorStop(0.25, "rgba(61,220,132,0.16)");
+    measuredFill.addColorStop(0.48, "rgba(127,178,255,0.16)");
+    measuredFill.addColorStop(0.68, "rgba(185,151,255,0.16)");
+    measuredFill.addColorStop(1, "rgba(185,151,255,0.16)");
+
+    line([[left, top], [left, bottom], [right, bottom]], "rgba(255,255,255,0.35)", 1);
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.fillText("energy density (compressed scale)", left, 16);
+
+    function graph(value, color, dash = [], fill = null) {
+      const points = [];
+      const steps = Math.max(1, Math.floor(180 * reveal));
+      for (let index = 0; index <= steps; index++) {
+        const x = xMax * index / 180;
+        points.push([px(x), py(value(x))]);
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(left, top, plotWidth, plotHeight);
+      ctx.clip();
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        [...points, [points.at(-1)[0], bottom], [left, bottom]].forEach(([x, y], index) => index ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+        ctx.closePath();
+        ctx.fill();
+      }
+      line(points, color, 3, dash);
+      ctx.restore();
+    }
+
+    graph(measured, measuredGradient, [], measuredFill);
+    graph(x => x * x, COLORS[0], [7, 5]);
+
+    if (reveal > 0.85) {
+      const x = right - 5;
+      line([[x, top + 15], [x, top + 1], [x - 4, top + 7], [x, top + 1], [x + 4, top + 7]], COLORS[0], 2);
+      ctx.fillStyle = COLORS[0];
+      ctx.fillText("classical: keeps rising", Math.min(px(5.2), right - 120), top + 14);
+    }
+    if (reveal > 0.55) {
+      ctx.fillStyle = COLORS[2];
+      ctx.fillText("measured: peaks, then falls", Math.min(px(2.8), right - 145), py(measured(2.8)) - 10);
+    }
+
+    const axisY = height - 61;
+    const slot = plotWidth / MODE_COUNT;
+    for (let n = 1; n <= MODE_COUNT; n++) {
+      const center = left + (n - 0.5) * slot;
+      const shown = n / MODE_COUNT <= reveal + 0.04;
+      ctx.globalAlpha = shown ? 1 : 0.15;
+      miniatureMode(n, center, axisY, Math.min(46, slot * 0.7), Math.cos(2 * Math.PI * n * time / 4));
+      ctx.fillStyle = colorForMode(n);
+      ctx.textAlign = "center";
+      ctx.fillText(`mode ${n}`, center, axisY + 22);
+      ctx.globalAlpha = 1;
+    }
+    ctx.textAlign = "right";
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.fillText("higher frequency / shorter wavelength ->", right, height - 10);
+    ctx.textAlign = "left";
+  }
+
+  function tick(now) {
+    if (!paused) time += Math.min((now - last) / 1000, 0.05);
+    last = now;
+    draw();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function run() {
+    cancelAnimationFrame(frame);
+    if (visible && !paused) {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  new ResizeObserver(draw).observe(root);
+  if (still) return;
+  button.hidden = false;
+  button.addEventListener("click", () => {
+    paused = !paused;
+    button.textContent = paused ? "Continue" : "Pause";
+    run();
+  });
+  new IntersectionObserver(entries => {
+    visible = entries.at(-1).isIntersecting;
+    run();
+  }).observe(root);
+})();
+</script>
+
 {% elsif include.widget == "hot-atom" %}
 <style>
   #hot-atom-widget {
