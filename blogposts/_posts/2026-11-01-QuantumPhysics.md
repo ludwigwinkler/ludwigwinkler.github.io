@@ -782,103 +782,125 @@ It turns a frequency into an energy through $h\nu$, which can then be compared w
 Historically, however, Planck did not start by declaring that energy equals $h\nu$ and working forward.
 He first found a formula that fit the spectrum and then worked backwards to the entropy that could produce it.
 
-### Planck: What if, hypothetically speaking, energy was discrete?
+### Part 2: Planck makes the energy countable
 
-The modern version of the story is almost suspiciously clean:
+The modern derivation starts with the energy levels
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
-E_n=nh\nu,
-\qquad n=0,1,2,\ldots
+\begin{align*}
+E_n
+&=
+nh\nu,
+\qquad
+n=0,1,2,\ldots
+\end{align*}
 $$
 </div>
 
-Assume these energies, calculate a partition function, and Planck's law drops out.
-That derivation is useful, and we will do it shortly, but it reverses the historical order.
-Planck arrived at the radiation law first.
-The finite energy elements entered when he tried to explain the law through entropy and Boltzmann's counting.
+and then plugs them into a partition function.
+This route is short and we will take it below.
+But Planck travelled in the other direction.
+He had found a radiation law that matched the measurements and now needed an entropy that could produce it.
 
-#### December 1900: reluctantly count with Boltzmann
+#### Planck reluctantly starts counting
 
-Planck modelled matter in the cavity walls as tiny charged oscillators, or resonators, each exchanging energy with radiation at its own frequency.
+Planck modelled the matter in the cavity walls as tiny charged oscillators, which he called resonators.
+A resonator at frequency $\nu$ exchanges energy with radiation at the same frequency.
 
 Planck had resisted Boltzmann's probabilistic interpretation of entropy for years.
-Still, Boltzmann's relation was the available bridge between a macroscopic entropy and microscopic arrangements:
+In December 1900 he used it anyway.
+Boltzmann's relation was the bridge he needed between a macroscopic entropy $S$ and a microscopic count $W$,
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
-\boxed{
-S=k_B\ln W,
-}
+\begin{align*}
+S
+&=
+k_B\ln W.
+\end{align*}
 $$
 </div>
 
-where $W$ is the number of microscopic arrangements compatible with the macroscopic energy.
+So what is $W$?
+It is the number of microscopic arrangements which all look the same from the outside.
+We can measure the total energy of the wall, but not which resonator holds which part of it, and $W$ counts the ways of handing that energy out.
+(The letter comes from the German _Wahrscheinlichkeit_, probability, although it is a count and usually an enormous one.)
 
-##### Step 1: make the energy countable
-
-Consider $N$ distinguishable resonators of the same frequency with total energy $E$.
-The word distinguishable matters here: resonator 1 sits at a different location in the cavity wall than resonator 2, so exchanging their energies gives us a different microscopic arrangement.
-
-Now we immediately run into a problem.
-If the energy is continuous, then the first resonator could hold $0.1E$, or $0.1001E$, or $0.10001E$, and so on.
-There are uncountably many ways to distribute the energy, which means that $W$ is not yet a finite object that we can count.
-
-Planck therefore introduced a small energy element $\varepsilon$ and wrote the total energy as an integer number $P$ of these elements:
+And why the logarithm?
+Take two separate walls which can be arranged in $W_1$ and $W_2$ ways.
+Every arrangement of the first can be paired with every arrangement of the second, so the counts multiply, whereas thermodynamics tells us that their entropies add up.
+The logarithm is exactly the function which turns the one into the other,
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
-E=P\varepsilon,
-\qquad
-P=0,1,2,\ldots
+\begin{align*}
+S_{12}
+&=
+k_B\ln(W_1W_2)
+\\
+&=
+k_B\ln W_1+k_B\ln W_2
+\\
+&=
+S_1+S_2.
+\end{align*}
 $$
 </div>
 
-At this point $\varepsilon$ is just a counting unit.
-Instead of asking how an arbitrary continuous energy $E$ is shared, we ask how $P$ identical energy elements are shared.
-The energy of resonator $i$ can then be written as
+The constant $k_B$ merely converts the pure number $\ln W$ into the units of thermodynamic entropy.
+
+What exactly are we counting?
+
+Let us take $N$ distinguishable resonators with the same frequency and total energy $E$.
+They are distinguishable because resonator 1 sits at a different location in the wall than resonator 2.
+Swapping their energies therefore gives us a different microscopic assignment.
+
+If the energy is continuous, the first resonator may hold $0.1E$, or $0.1001E$, or $0.10001E$, and so on.
+There are uncountably many such assignments.
+That makes $W$ a rather unfortunate thing to count.
+
+Planck's move was to introduce a small energy element $\varepsilon$ such that every resonator can only hold a whole number of them.
+The total energy is the sum over all resonators, which we can take apart one equality at a time,
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
-E_i=p_i\varepsilon,
-\qquad
-p_i\in\{0,1,2,\ldots\},
+\begin{align*}
+E
+&=
+\sum_{i=1}^{N}E_i
+&&\leftarrow \text{$E_i$ is the energy of resonator $i$}
+\\
+&=
+\sum_{i=1}^{N}p_i\varepsilon
+&&\leftarrow \text{resonator $i$ holds $p_i$ packets}
+\\
+&=
+P\varepsilon
+&&\leftarrow \text{$P$ is the total number of packets}
+\end{align*}
 $$
 </div>
 
-and conservation of energy becomes
+where $p_i\in\\{0,1,2,\ldots\\}$ and $P=\sum_{i=1}^{N}p_i$.
 
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-\sum_{i=1}^{N}p_i=P.
-$$
-</div>
+Instead of arbitrary real-valued energies, our microscopic states are now integer tuples $(p_1,\ldots,p_N)$ whose entries add up to $P$.
+Planck introduced the counting trick of dealing with packets of energy to just get the entropy working.
+Two discrete things should not be mixed up here: we do have discrete number of nodes/oscillators as they are defined by the total length of the box, but the energy was continuous so far and we now expressed it as a sum over all oscillators with each oscillator having a number $p_i$ of energy packets.
 
-So the microscopic states are no longer arbitrary real-valued energies.
-They are integer tuples
+The consequence is that we now have a finite and discrete number of energy packets $\varepsilon$ that we can distribute over our finite resonators $i$.
+Fortunately for us, how many combinations there are to distribute some number $k$ over locations $n$ can be nicely computed by the binomial coefficient.
+The binomial coefficient $\binom{n}{k}=\frac{n!}{k!(n-k)!}$ counts in how many ways we can pick $k$ out of $n$ positions.
+So all we have to do is write every tuple as a row of positions.
 
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-(p_1,p_2,\ldots,p_N)
-$$
-</div>
-
-whose entries add up to $P$.
-This is now something we can actually count.
-
-##### Step 2: count the energy assignments
-
-We are distributing $P$ **identical energy packets** over $N$ **distinguishable slots**, the resonators, with empty slots allowed.
-This is the standard **stars-and-bars** count: arrange $P$ packets and $N-1$ dividers in $P+N-1$ positions.
-Choosing the divider positions, or equivalently the packet positions, gives the binomial coefficient
+Every log has $P$ packets and $N-1$ moves, so it is $P+N-1$ entries long.
+And as soon as we know which $P$ of these entries are packets, we know the whole tuple.
+Counting tuples is therefore the same as picking $P$ out of $P+N-1$ positions,
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
 \begin{align*}
 W
-&=
-\binom{P+N-1}{N-1}
-\\
 &=
 \binom{P+N-1}{P}
 \\
@@ -888,173 +910,181 @@ W
 $$
 </div>
 
-This number $W$ is the bridge Planck needed.
-It translates one macroscopic statement, "the resonators share total energy $E$", into the number of microscopic ways in which that statement can be true.
+For our tiny wall this gives $\binom{4}{2}=6$ different ways to hand out two packets.
 
-Let's turn those integer tuples into something we can see.
-The nine resonators below all have the same frequency, and each red dot represents one energy element $\varepsilon$.
-Redistributing the dots changes the microscopic assignment $(p_1,\ldots,p_9)$, but not the total energy $E=P\varepsilon$.
+<details markdown="1" style="margin: 1.25em 0; padding: 0.75em 1em; border: 1px solid #dce5e9; border-radius: 6px;">
+<summary><strong>Derivation: why $P+N-1$?</strong></summary>
 
-{% include_relative html/2026-11-01-QuantumPhysics.html widget="planck-packets" %}
+Let's picture the $N=3$ resonators as three boxes side by side and drop $P=2$ packets into them, for instance one into the first and one into the third,
 
-##### Step 3: turn the count into an entropy
+```
++-------+-------+-------+
+|   o   |       |   o   |
++-------+-------+-------+
+```
 
-Boltzmann tells us to take the logarithm:
+The bottom, the top and the two outer sides are the same for every assignment, so they tell us nothing and we can erase them.
+All that is left are the packets and the inner walls,
+
+```
+o | | o
+```
+
+There are $P$ packets and, since $N$ boxes side by side have $N-1$ walls between them, $N-1$ walls.
+Together that is a line of $P+N-1$ symbols.
+
+Every assignment is one particular ordering of these symbols,
+
+```
+o o | |     (2,0,0)
+o | o |     (1,1,0)
+o | | o     (1,0,1)
+| o o |     (0,2,0)
+| o | o     (0,1,1)
+| | o o     (0,0,2)
+```
+
+So we start with $P+N-1$ empty places, choose $P$ of them for the packets and the walls fill up the rest, which is exactly $\binom{P+N-1}{P}$.
+
+Why not simply $\binom{N}{P}$?
+That would choose $P$ out of the $N$ resonators and give each of them one packet.
+For our tiny wall we get $\binom{3}{2}=3$, which misses $(2,0,0)$, $(0,2,0)$ and $(0,0,2)$.
+A resonator can hold more than one packet, so we can't choose among resonators.
+The places in the line on the other hand are each used exactly once.
+
+</details>
+
+The widget below lets you play with exactly these assignments.
+Every red dot is one packet $\varepsilon$, every oscillator is one slot, and moving the dots changes $(p_1,\ldots,p_N)$ while keeping $P$ fixed.
+
+Boltzmann now tells us to take the logarithm of this count,
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
 \begin{align*}
-S_N
+\frac{S_N}{k_B}
 &=
-k_B\ln W
+\ln W
 \\
 &=
-k_B
-\left[
-\ln(P+N-1)!
--\ln P!
--\ln(N-1)!
-\right].
+\ln(P+N-1)!-\ln P!-\ln(N-1)!.
 \end{align*}
 $$
 </div>
 
 Here $S_N$ is the entropy of all $N$ resonators together.
-Planck was interested in a macroscopic collection, so both $N$ and $P$ are enormous.
-We can therefore use Stirling's approximation,
+Both $P$ and $N$ are macroscopic numbers, so we use $\ln n!\approx n\ln n-n$ and neglect the difference between $N-1$ and $N$.
+This gives
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
-\ln n!
-\approx
-n\ln n-n.
+\begin{align}
+\frac{S_N}{k_B}
+&=
+\color{blue}{\ln(P+N-1)!}
+-\color{red}{\ln P!}
+-\color{green}{\ln(N-1)!}
+\notag
+\\
+&\approx
+\color{blue}{\left[(P+N)\ln(P+N)\cancel{-(P+N)}\right]}
+-\color{red}{\left[P\ln P\cancel{-P}\right]}
+-\color{green}{\left[N\ln N \cancel{-N}\right]}
+\notag
+\\
+&=
+\color{blue}{(P+N)\ln(P+N)}
+-\color{red}{P\ln P}
+-\color{green}{N\ln N}.
+\end{align}
 $$
 </div>
 
-We also neglect the difference between $N-1$ and $N$, which becomes irrelevant for a macroscopic number of resonators.
-Substituting Stirling's approximation gives
+The non-logarithmic terms from Stirling's approximation have cancelled.
+Now let $U=E/N$ be the mean energy of one resonator and abbreviate the mean number of packets per resonator by
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
 \begin{align*}
-\frac{S_N}{k_B}
-&\approx
-(P+N)\ln(P+N)
--(P+N)
-\\
-&\quad
--P\ln P
-+P
-\\
-&\quad
--N\ln N
-+N.
-\end{align*}
-$$
-</div>
-
-The terms without logarithms cancel:
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
--(P+N)+P+N=0,
-$$
-</div>
-
-so we are left with
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-\frac{S_N}{k_B}
-\approx
-(P+N)\ln(P+N)
--P\ln P
--N\ln N.
-$$
-</div>
-
-##### Step 4: rewrite everything per resonator
-
-Let
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-U=\frac{E}{N}
-$$
-</div>
-
-be the mean energy of one resonator.
-Since $E=P\varepsilon$, the mean number of energy elements per resonator is
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
+\bar n
+=
 \frac{P}{N}
 =
 \frac{E}{N\varepsilon}
 =
-\frac{U}{\varepsilon},
+\frac{U}{\varepsilon}.
+\end{align*}
 $$
 </div>
 
-It is convenient to temporarily give this ratio a short name,
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-x=\frac{P}{N}=\frac{U}{\varepsilon}.
-$$
-</div>
-
-We can now write $P=Nx$ and $P+N=N(x+1)$.
-Substituting these into the total entropy gives
+Thus $P=N\bar n$ and $P+N=N(\bar n+1)$.
+Plugging both into the entropy, one replacement at a time, we first get
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
 \begin{align*}
 \frac{S_N}{k_B}
 &\approx
-N(x+1)\ln\left[N(x+1)\right]
--Nx\ln(Nx)
+(P+N)\ln(P+N)
+-P\ln P
 -N\ln N
 \\
 &=
-N(x+1)\left[\ln N+\ln(x+1)\right]
-\\
-&\quad
--Nx\left[\ln N+\ln x\right]
+N(\bar n+1)\ln\left[N(\bar n+1)\right]
+-N\bar n\ln(N\bar n)
 -N\ln N.
 \end{align*}
 $$
 </div>
 
-All terms proportional to $\ln N$ cancel as well:
+The logarithm of a product is the sum of the logarithms, such that we can pull $\ln N$ out of the first two terms,
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
-N(x+1)\ln N-Nx\ln N-N\ln N=0.
+\begin{align*}
+\frac{S_N}{k_B}
+&\approx
+N(\bar n+1)\left[\ln N+\ln(\bar n+1)\right]
+-N\bar n\left[\ln N+\ln\bar n\right]
+-N\ln N.
+\end{align*}
 $$
 </div>
 
-Dividing by $N$ gives the entropy $S=S_N/N$ of one resonator,
+Multiplying out the brackets shows that every $\ln N$ has a partner with the opposite sign,
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
-S
-=
-k_B
-\left[
-(1+x)\ln(1+x)
--x\ln x
-\right].
+\begin{align*}
+\frac{S_N}{k_B}
+&\approx
+\cancel{\color{blue}{N\bar n\ln N}}
++\cancel{\color{red}{N\ln N}}
++N(\bar n+1)\ln(\bar n+1)
+\\
+&\quad
+-\cancel{\color{blue}{N\bar n\ln N}}
+-N\bar n\ln\bar n
+-\cancel{\color{red}{N\ln N}}
+\\
+&=
+N(\bar n+1)\ln(\bar n+1)
+-N\bar n\ln\bar n
+\\
+&=
+N\left[(1+\bar n)\ln(1+\bar n)-\bar n\ln \bar n\right].
+\end{align*}
 $$
 </div>
 
-Finally substitute $x=U/\varepsilon$:
+What is left is $N$ times a term which only depends on the mean number of packets.
+Dividing by $N$ and substituting $\bar n=U/\varepsilon$ leaves the entropy of one resonator,
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
-\boxed{
+\begin{align*}
 S(U)
-=
+&=
 k_B
 \left[
 \left(1+\frac{U}{\varepsilon}\right)
@@ -1063,87 +1093,70 @@ k_B
 \frac{U}{\varepsilon}
 \ln\left(\frac{U}{\varepsilon}\right)
 \right].
-}
+\end{align*}
 $$
 </div>
 
-This formula deserves a pause.
-We started from a purely combinatorial question about distributing integer energy elements.
-After taking the logarithm and passing to large numbers, that count has become a smooth thermodynamic entropy $S(U)$.
+We started with a row of dots and dividers.
+After taking the logarithm and sending $P$ and $N$ to macroscopic sizes, the same count has turned into a smooth thermodynamic entropy.
 
-##### Step 5: recover the temperature and mean energy
-
-Thermodynamics tells us that
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-\frac{\partial S}{\partial U}
-=
-\frac1T.
-$$
-</div>
-
-Let us differentiate the entropy carefully.
-With $x=U/\varepsilon$, we have $\partial x/\partial U=1/\varepsilon$, so
+Thermodynamics relates this entropy to the temperature through
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
 \begin{align*}
 \frac{\partial S}{\partial U}
 &=
-\frac{k_B}{\varepsilon}
-\frac{d}{dx}
-\left[
-(1+x)\ln(1+x)-x\ln x
-\right]
-\\
-&=
-\frac{k_B}{\varepsilon}
-\left[
-\ln(1+x)+1-\ln x-1
-\right]
-\\
-&=
-\frac{k_B}{\varepsilon}
-\ln\left(\frac{1+x}{x}\right).
+\frac{1}{T}.
 \end{align*}
 $$
 </div>
 
-Substituting $x=U/\varepsilon$ simplifies the logarithm:
+Differentiating with the product rule, where each inner derivative brings out a $1/\varepsilon$, gives
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
 \begin{align*}
-\frac{1+x}{x}
+\frac{\partial S}{\partial U}
 &=
-\frac{1+U/\varepsilon}{U/\varepsilon}
+k_B
+\left[
+\frac{1}{\varepsilon}\ln\left(1+\frac{U}{\varepsilon}\right)
++\left(1+\frac{U}{\varepsilon}\right)\frac{1/\varepsilon}{1+U/\varepsilon}
+-\frac{1}{\varepsilon}\ln\left(\frac{U}{\varepsilon}\right)
+-\frac{U}{\varepsilon}\frac{1/\varepsilon}{U/\varepsilon}
+\right]
 \\
 &=
-\frac{U+\varepsilon}{U}
+\frac{k_B}{\varepsilon}
+\left[
+\ln\left(1+\frac{U}{\varepsilon}\right)
++\cancel{1}
+-\ln\left(\frac{U}{\varepsilon}\right)
+-\cancel{1}
+\right]
 \\
 &=
-1+\frac{\varepsilon}{U}.
-\end{align*}
-$$
-</div>
-
-Therefore
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-\frac1T
-=
+\frac{k_B}{\varepsilon}
+\ln\left(\frac{1+U/\varepsilon}{U/\varepsilon}\right)
+\\
+&=
 \frac{k_B}{\varepsilon}
 \ln\left(1+\frac{\varepsilon}{U}\right).
+\end{align*}
 $$
 </div>
 
-Now solve this equation for $U$ one step at a time:
+Equating this derivative with $1/T$ and solving for $U$ yields
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
 \begin{align*}
+\frac{1}{T}
+&=
+\frac{k_B}{\varepsilon}
+\ln\left(1+\frac{\varepsilon}{U}\right)
+\\
 \frac{\varepsilon}{k_BT}
 &=
 \ln\left(1+\frac{\varepsilon}{U}\right)
@@ -1151,10 +1164,6 @@ $$
 \exp\left(\frac{\varepsilon}{k_BT}\right)
 &=
 1+\frac{\varepsilon}{U}
-\\
-\frac{\varepsilon}{U}
-&=
-\exp\left(\frac{\varepsilon}{k_BT}\right)-1
 \\
 U
 &=
@@ -1164,75 +1173,49 @@ U
 $$
 </div>
 
-How should we interpret this expression?
-Rewrite it as
+This $U$ is the average energy of one resonator.
+An individual resonator still holds one of the discrete energies $0,\varepsilon,2\varepsilon,\ldots$.
+Different resonators hold different packet numbers, and averaging over them produces the smooth value $U$.
+
+We can make this split explicit by writing
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
 \begin{align*}
 U
 &=
-\varepsilon\,\bar n,
+\underbrace{\varepsilon}_{\text{energy per packet}}
+\underbrace{\frac{1}{\exp(\varepsilon/k_BT)-1}}_{\text{mean packet count }\bar n}
 \\
-\bar n
 &=
-\frac{1}
-{\exp\left(\varepsilon/k_BT\right)-1}.
+\varepsilon\bar n.
 \end{align*}
 $$
 </div>
 
-The first factor, $\varepsilon$, is the energy carried by one energy element.
-The second factor, $\bar n$, is the average number of energy elements held by one resonator.
-So the formula simply says
+If $\varepsilon\ll k_BT$, a packet is cheap and many packet numbers are thermally accessible.
+If $\varepsilon\gg k_BT$, even the first packet is expensive and the resonator usually remains at zero.
+That second case is exactly the mechanism classical physics was missing.
+
+#### The counting unit refuses to disappear
+
+So far $\varepsilon$ might still look like temporary scaffolding.
+Boltzmann also divided continuous phase space into small cells when counting, and a classical calculation normally lets the cell size go to zero at the end.
+Can we do that here as well?
+
+For $\varepsilon\ll k_BT$, the exponential becomes
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
-\text{mean energy}
-=
-\text{energy per packet}
-\times
-\text{mean number of packets}.
-$$
-</div>
-
-It is important that $U$ is an **average energy**, not one of the allowed microscopic energies.
-An individual resonator holds an integer number of packets,
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-0,\varepsilon,2\varepsilon,3\varepsilon,\ldots,
-$$
-</div>
-
-but different resonators hold different numbers of packets.
-The quantity $U$ is what we obtain after averaging over all these resonators, or equivalently over repeated observations of one resonator in thermal equilibrium.
-
-The ratio $\varepsilon/(k_BT)$ compares the price of one packet with the energy scale supplied by the heat bath:
-
-- If $\varepsilon\ll k_BT$, one packet is cheap. Many packet numbers are thermally accessible, $\bar n$ is large, and the mean energy approaches the classical value $U\approx k_BT$.
-- If $\varepsilon\gg k_BT$, even the first packet is expensive. The resonator spends most of its time at zero packets, $\bar n$ is exponentially small, and $U\approx\varepsilon e^{-\varepsilon/k_BT}$.
-
-This is the mechanism that will eventually remove the ultraviolet catastrophe.
-Once $\varepsilon=h\nu$, high-frequency resonators have more expensive packets and therefore contain less thermal energy on average.
-
-##### Step 6: why the energy element cannot disappear
-
-So far $\varepsilon$ could still be dismissed as a temporary counting device.
-Boltzmann had also divided continuous phase space into finite cells when counting states, but in a classical calculation the cells can be made arbitrarily small at the end.
-Let us try the same thing here.
-
-For small $\varepsilon$, expand the exponential:
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-e^{\varepsilon/k_BT}
-\approx
+\begin{align*}
+\exp\left(\frac{\varepsilon}{k_BT}\right)
+&\approx
 1+\frac{\varepsilon}{k_BT}.
+\end{align*}
 $$
 </div>
 
-The mean energy then becomes
+Consequently,
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
@@ -1243,91 +1226,68 @@ U
 {1+\varepsilon/k_BT-1}
 \\
 &=
-\frac{\varepsilon}{\varepsilon/k_BT}
-\\
-&=
 k_BT.
 \end{align*}
 $$
 </div>
 
-In other words,
+There is our old equipartition result again.
+If we remove the energy element, the ultraviolet catastrophe walks straight back in.
+Planck therefore had to keep $\varepsilon$ finite.
+
+But how should this finite packet depend on the resonator frequency?
+The measured blackbody spectrum obeys Wien's displacement law, so its shape depends on frequency and temperature through the ratio $\nu/T$.
+Our mean energy depends on the dimensionless ratio $\varepsilon(\nu)/(k_BT)$.
+For both ratios to carry the same frequency dependence, the packet has to be proportional to $\nu$,
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
-\lim_{\varepsilon\rightarrow0}U
-=
-k_BT,
+\begin{align*}
+\varepsilon(\nu)
+&=
+h\nu.
+\end{align*}
 $$
 </div>
 
-which drops us straight back into equipartition and the ultraviolet catastrophe.
-The finite energy element is not an innocent regulator that can be removed after the counting.
-The whole spectrum depends on keeping it finite.
-
-##### Step 7: why the element must be $h\nu$
-
-The energy element could in principle still depend on the resonator frequency in some unknown way, $\varepsilon=\varepsilon(\nu)$.
-But the measured blackbody spectrum obeys Wien's displacement law: its shape depends on frequency and temperature through the ratio $\nu/T$.
-
-Our mean energy contains the dimensionless ratio
+The proportionality constant $h$ is Planck's new universal constant.
+The allowed resonator energies are therefore
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
-\frac{\varepsilon(\nu)}{k_BT}.
-$$
-</div>
-
-For this ratio to depend on $\nu/T$, the numerator must be proportional to $\nu$.
-Planck therefore had to write
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-\boxed{
-\varepsilon=h\nu.
-}
-$$
-</div>
-
-where $h$ is the new universal proportionality constant.
-The total energy $E=P\varepsilon$ is therefore assembled from integer multiples of $h\nu$.
-Likewise, an individual resonator can hold $p_i$ elements and therefore has energy
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-E_i=p_i h\nu.
-$$
-</div>
-
-In modern notation we rename the integer $p_i$ to $n$ and write the allowed oscillator energies as
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-\boxed{
-E_n=nh\nu,
+\begin{align*}
+E_n
+&=
+nh\nu,
 \qquad
 n=0,1,2,\ldots
-}
+\end{align*}
 $$
 </div>
 
-Planck presented this statistical argument on 14 December 1900.
-The historical caveat matters here: he had introduced finite energy elements for the resonators exchanging energy with the field.
-He had not yet made Einstein's later claim that freely propagating light itself consists of localized quanta.
-The light quantum and the photon interpretation were still ahead.
+which is the equation we wrote at the start, except now we know where it came from.
 
-#### The modern partition-function route
+Planck presented this argument on 14 December 1900.
+He had quantized the energy exchanged by his material resonators with the field.
+He had not yet claimed that freely travelling light consists of localized particles.
+Einstein's light quantum and the later photon interpretation were still ahead.
 
-With the quantized energy levels in hand, the modern calculation is much shorter because the combinatorics is packaged into a partition function.
+#### The modern shortcut
+
+Once the energies $E_n=nh\nu$ are given to us, the same calculation fits into one partition function.
 Let
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
-\beta=\frac{1}{k_BT}.
+\begin{align*}
+\beta
+&=
+\frac{1}{k_BT}.
+\end{align*}
 $$
 </div>
 
-For one mode with energies $E_n=nh\nu$, the partition function is a geometric series:
+For one mode at frequency $\nu$, the partition function is the geometric series
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
@@ -1345,7 +1305,7 @@ Z_\nu
 $$
 </div>
 
-The logarithmic derivative of $Z_\nu$ gives the mean energy:
+The logarithmic derivative gives the mean energy,
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
@@ -1359,90 +1319,87 @@ $$
 \left[-\ln\left(1-e^{-\beta h\nu}\right)\right]
 \\
 &=
-\boxed{
 \frac{h\nu}{e^{\beta h\nu}-1}
-}
-=
-\boxed{
-\frac{h\nu}{e^{h\nu/k_BT}-1}
-}.
+\\
+&=
+\frac{h\nu}{e^{h\nu/k_BT}-1}.
 \end{align*}
 $$
 </div>
 
-The dimensionless ratio controlling this expression is
+This is the same expression Planck obtained from his counting argument with $\varepsilon=h\nu$.
+At thermal equilibrium, a resonator exchanges energy with the radiation mode at the same frequency, so this is also the mean thermal energy of that field mode.
+
+The whole result is controlled by one ratio,
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
+\begin{align*}
 x
-=
+&=
 \frac{h\nu}{k_BT}.
+\end{align*}
 $$
 </div>
 
-It compares the energy price $h\nu$ of one excitation with the thermal budget $k_BT$.
-This is the comparison that classical physics was missing.
-
-For $x\ll1$, one energy step is cheap.
-Many levels are populated, and $e^x-1\approx x$ gives
+For $x\ll1$, the spacing $h\nu$ is small compared with the thermal energy.
+Using $e^x-1\approx x$ recovers
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
+\begin{align*}
 \mathbb{E}[E_\nu]
-\approx
+&\approx
 \frac{h\nu}{h\nu/k_BT}
-=
+\\
+&=
 k_BT.
+\end{align*}
 $$
 </div>
 
-So the classical result is not thrown away.
-It reappears whenever the energy spacing is small compared with the thermal energy.
+Thus classical equipartition remains correct at low frequencies.
+The energy levels are simply too close together for their discreteness to matter.
 
-For $x\gg1$, even the first step costs much more than the heat bath typically has available:
+For $x\gg1$, the first excitation already costs much more than the thermal budget and
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
+\begin{align*}
 \mathbb{E}[E_\nu]
-\approx
+&\approx
 h\nu e^{-h\nu/k_BT}.
+\end{align*}
 $$
 </div>
 
-The high-frequency modes have not vanished from the cavity.
-They are still present in the geometric mode count.
-They are simply exponentially unlikely to be excited.
+The high-frequency modes have not disappeared from the cavity.
+They are still there, but they are exponentially unlikely to receive even one packet.
 
 {% include_relative html/2026-11-01-QuantumPhysics.html widget="planck-quantization" %}
 
-All that remains is to multiply the unchanged mode density by the new mean energy:
+All that remains is to multiply the unchanged mode density by this new mean energy,
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
 \begin{align*}
 u(\nu,T)
 &=
-g(\nu)\,\mathbb{E}[E_\nu]
+\underbrace{\frac{8\pi\nu^2}{c^3}}_{\text{modes per frequency and volume}}
+\underbrace{\frac{h\nu}{e^{h\nu/k_BT}-1}}_{\text{mean energy per mode}}
 \\
 &=
-\frac{8\pi\nu^2}{c^3}
-\frac{h\nu}{e^{h\nu/k_BT}-1}
-\\
-&=
-\boxed{
 \frac{8\pi h\nu^3}{c^3}
-\frac{1}{e^{h\nu/k_BT}-1}
-}.
+\frac{1}{e^{h\nu/k_BT}-1}.
 \end{align*}
 $$
 </div>
 
 This is Planck's radiation law.
-At low frequencies, it reduces to Rayleigh-Jeans because the energy levels are effectively dense on the thermal scale.
-At high frequencies, the exponential suppression wins against the $\nu^2$ growth in the number of modes.
-The spectrum turns over, and the total energy remains finite.
+At low frequencies it reduces to Rayleigh-Jeans.
+At high frequencies the exponential suppression beats the $\nu^2$ growth in the number of modes, the spectrum turns over, and the total energy stays finite.
 
-The decisive change is easy to write but hard to overstate.
-Classical physics allowed each mode to draw energy from a continuum.
-Planck's counting replaced that continuum by an integer $n$ multiplied by a frequency-dependent step $h\nu$.
-Once high-frequency modes became correspondingly expensive, the infinite classical energy bill finally stopped adding up.
+Classical physics allowed every mode to draw energy from a continuum.
+Planck made the smallest possible change to that picture: the mode can only receive an integer number of packets, and each packet costs $h\nu$.
+The higher the frequency, the higher the entrance fee.
+That finally stops the infinite energy bill.
