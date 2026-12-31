@@ -2591,11 +2591,11 @@
   </div>
 {% if include.widget == "uv-spectrum-planck" %}
   <canvas role="img" aria-label="Measured points rise, peak and fall with frequency. The dashed classical curve keeps rising, whereas Planck's curve follows the points."></canvas>
-  <p>The white points are the observed spectrum (illustrative points scattered around the measured shape, not an original data set). The dashed curve is the classical prediction which keeps rising. The colored curve is Planck's prediction which runs right through the points. The vertical scale is compressed so all of them remain visible.</p>
+  <p>The white points are the observed spectrum (illustrative points scattered around the measured shape, not an original data set). The dashed curve is the classical prediction which shoots out of the top of the plot. The colored curve is Planck's prediction which runs right through the points.</p>
   <noscript><p>Enable JavaScript to see the plot. The classical spectrum rises without bound, whereas Planck's spectrum follows the observed peak and fall.</p></noscript>
 {% else %}
   <canvas role="img" aria-label="Classical and measured blackbody spectra. The measured spectrum changes from orange through green and blue to purple as frequency rises, matching the miniature standing-wave modes along the frequency axis."></canvas>
-  <p><strong>The colored waves under the axis are the same cavity modes as above.</strong> Moving right adds nodes, raises the frequency and shortens the wavelength. The measured spectrum changes color accordingly, from long orange waves through green and blue to short purple waves. Classical physics predicts the dashed orange spectrum continuing upward instead. The vertical scale is compressed so both curves remain visible.</p>
+  <p><strong>The colored waves under the axis are the same cavity modes as above.</strong> Moving right adds nodes, raises the frequency and shortens the wavelength. The measured spectrum changes color accordingly, from long orange waves through green and blue to short purple waves. Classical physics predicts the dashed orange spectrum instead, which shoots out of the top of the plot and never comes back.</p>
   <noscript><p>Enable JavaScript to animate the mode-colored frequency axis. The classical spectrum rises without bound, whereas the measured spectrum reaches a finite peak and then falls.</p></noscript>
 {% endif %}
 </div>
@@ -2677,9 +2677,8 @@
     const cycle = time % (planck ? 12 : 9);
     const reveal = still ? 1 : Math.min(1, cycle / 5);
     const px = x => left + x / xMax * plotWidth;
-    const compressed = value => Math.log1p(10 * value);
-    const maximum = compressed(xMax * xMax);
-    const py = value => bottom - compressed(value) / maximum * plotHeight;
+    const yMax = 2;   // linear axis: the classical curve leaves the plot at x = sqrt(yMax)
+    const py = value => bottom - value / yMax * plotHeight;
     const measured = x => x < 0.001 ? x * x : x ** 3 / Math.expm1(x);
     const measuredGradient = ctx.createLinearGradient(left, 0, right, 0);
     measuredGradient.addColorStop(0, COLORS[0]);
@@ -2696,7 +2695,7 @@
 
     line([[left, top], [left, bottom], [right, bottom]], "rgba(255,255,255,0.35)", 1);
     ctx.fillStyle = "rgba(255,255,255,0.7)";
-    ctx.fillText("energy density (compressed scale)", left, 16);
+    ctx.fillText("energy density", left, 16);
 
     function graph(value, color, dash = [], fill = null, amount = reveal) {
       const points = [];
@@ -2733,11 +2732,12 @@
       });
     }
 
-    if (reveal > 0.85) {
-      const x = right - 5;
-      line([[x, top + 15], [x, top + 1], [x - 4, top + 7], [x, top + 1], [x + 4, top + 7]], COLORS[0], 2);
+    const exit = Math.sqrt(yMax);
+    if (reveal > exit / xMax) {
+      const x = px(exit);
+      line([[x - 6, top + 7], [x, top - 1], [x + 3, top + 9]], COLORS[0], 2);
       ctx.fillStyle = COLORS[0];
-      ctx.fillText("classical: keeps rising", Math.min(px(5.2), right - 120), top + 14);
+      ctx.fillText("classical: shoots off to infinity", x + 10, top + 8);
     }
     if (reveal > 0.55) {
       ctx.fillStyle = COLORS[2];

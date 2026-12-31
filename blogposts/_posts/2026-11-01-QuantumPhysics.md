@@ -5,7 +5,7 @@ category: blog
 date:   2026-11-01
 excerpt: "What's up with the cat?"
 highlighter: rouge
-# image: "/blog/blogthumbnails/FeynmanKac.png"
+image: "/blog/QuantumPhysics/planck_spectrum.gif"
 ---
 {% include mathjax3.html %}
 
