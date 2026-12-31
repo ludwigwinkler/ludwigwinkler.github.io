@@ -1001,12 +1001,12 @@ $$
 </div>
 
 The non-logarithmic terms from Stirling's approximation have cancelled.
-Now let $U=E/N$ be the mean energy of one resonator and abbreviate the mean number of packets per resonator by
+Now let $U=E/N$ be the mean energy of one resonator out of N and abbreviate the mean number of packets per resonator $\mathbb{E}[p]$ by
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
 \begin{align*}
-\bar n
+\mathbb{E}[p]
 =
 \frac{P}{N}
 =
@@ -1017,7 +1017,9 @@ $$
 $$
 </div>
 
-Thus $P=N\bar n$ and $P+N=N(\bar n+1)$.
+Technically, we should use something like $\bar{p}$ but I like consistent and indicative notation which slightly abuse notation for the sake of reducing the notational complexity.
+The equation above says little else than saying that we divide the per resonator energy $U$ by the elementary unit of energy $\varepsilon$ which gives us the packets of energy per resonator.
+Then we have the total packets $P=N\mathbb{E}[p]$ and $P+N=N(\mathbb{E}[p]+1)$.
 Plugging both into the entropy, one replacement at a time, we first get
 
 <div style="overflow-x: auto; overflow-y: hidden;">
@@ -1030,8 +1032,8 @@ $$
 -N\ln N
 \\
 &=
-N(\bar n+1)\ln\left[N(\bar n+1)\right]
--N\bar n\ln(N\bar n)
+N(\mathbb{E}[p]+1)\ln\left[N(\mathbb{E}[p]+1)\right]
+-N\mathbb{E}[p]\ln(N\mathbb{E}[p])
 -N\ln N.
 \end{align*}
 $$
@@ -1044,8 +1046,8 @@ $$
 \begin{align*}
 \frac{S_N}{k_B}
 &\approx
-N(\bar n+1)\left[\ln N+\ln(\bar n+1)\right]
--N\bar n\left[\ln N+\ln\bar n\right]
+N(\mathbb{E}[p]+1)\left[\ln N+\ln(\mathbb{E}[p]+1)\right]
+-N\mathbb{E}[p]\left[\ln N+\ln\mathbb{E}[p]\right]
 -N\ln N.
 \end{align*}
 $$
@@ -1058,27 +1060,27 @@ $$
 \begin{align*}
 \frac{S_N}{k_B}
 &\approx
-\cancel{\color{blue}{N\bar n\ln N}}
+\cancel{\color{blue}{N\mathbb{E}[p]\ln N}}
 +\cancel{\color{red}{N\ln N}}
-+N(\bar n+1)\ln(\bar n+1)
++N(\mathbb{E}[p]+1)\ln(\mathbb{E}[p]+1)
 \\
 &\quad
--\cancel{\color{blue}{N\bar n\ln N}}
--N\bar n\ln\bar n
+-\cancel{\color{blue}{N\mathbb{E}[p]\ln N}}
+-N\mathbb{E}[p]\ln\mathbb{E}[p]
 -\cancel{\color{red}{N\ln N}}
 \\
 &=
-N(\bar n+1)\ln(\bar n+1)
--N\bar n\ln\bar n
+N(\mathbb{E}[p]+1)\ln(\mathbb{E}[p]+1)
+-N\mathbb{E}[p]\ln\mathbb{E}[p]
 \\
 &=
-N\left[(1+\bar n)\ln(1+\bar n)-\bar n\ln \bar n\right].
+N\left[(1+\mathbb{E}[p])\ln(1+\mathbb{E}[p])-\mathbb{E}[p]\ln \mathbb{E}[p]\right].
 \end{align*}
 $$
 </div>
 
 What is left is $N$ times a term which only depends on the mean number of packets.
-Dividing by $N$ and substituting $\bar n=U/\varepsilon$ leaves the entropy of one resonator,
+Dividing by $N$ and substituting $\mathbb{E}[p]=U/\varepsilon$ leaves the entropy of one resonator,
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
@@ -1120,20 +1122,44 @@ $$
 \frac{\partial S}{\partial U}
 &=
 k_B
-\left[
+\left\{
+\color{blue}{\frac{\partial}{\partial U}\left[\left(1+\frac{U}{\varepsilon}\right)\ln\left(1+\frac{U}{\varepsilon}\right)\right]}
+-\color{red}{\frac{\partial}{\partial U}\left[\frac{U}{\varepsilon}\ln\left(\frac{U}{\varepsilon}\right)\right]}
+\right\}
+\\
+&=
+k_B
+\left\{
+\color{blue}{\left[
+\ln\left(1+\frac{U}{\varepsilon}\right)\frac{\partial}{\partial U}\left(1+\frac{U}{\varepsilon}\right)
++\left(1+\frac{U}{\varepsilon}\right)\frac{\partial}{\partial U}\ln\left(1+\frac{U}{\varepsilon}\right)
+\right]}
+-\color{red}{\left[
+\ln\left(\frac{U}{\varepsilon}\right)\frac{\partial}{\partial U}\frac{U}{\varepsilon}
++\frac{U}{\varepsilon}\frac{\partial}{\partial U}\ln\left(\frac{U}{\varepsilon}\right)
+\right]}
+\right\}
+\\
+&=
+k_B
+\left\{
+\color{blue}{\left[
 \frac{1}{\varepsilon}\ln\left(1+\frac{U}{\varepsilon}\right)
 +\left(1+\frac{U}{\varepsilon}\right)\frac{1/\varepsilon}{1+U/\varepsilon}
--\frac{1}{\varepsilon}\ln\left(\frac{U}{\varepsilon}\right)
--\frac{U}{\varepsilon}\frac{1/\varepsilon}{U/\varepsilon}
-\right]
+\right]}
+-\color{red}{\left[
+\frac{1}{\varepsilon}\ln\left(\frac{U}{\varepsilon}\right)
++\frac{U}{\varepsilon}\frac{1/\varepsilon}{U/\varepsilon}
+\right]}
+\right\}
 \\
 &=
 \frac{k_B}{\varepsilon}
 \left[
-\ln\left(1+\frac{U}{\varepsilon}\right)
-+\cancel{1}
--\ln\left(\frac{U}{\varepsilon}\right)
--\cancel{1}
+\color{blue}{\ln\left(1+\frac{U}{\varepsilon}\right)
++\cancel{1}}
+-\color{red}{\ln\left(\frac{U}{\varepsilon}\right)}
+-\color{red}{\cancel{1}}
 \right]
 \\
 &=
@@ -1177,6 +1203,10 @@ This $U$ is the average energy of one resonator.
 An individual resonator still holds one of the discrete energies $0,\varepsilon,2\varepsilon,\ldots$.
 Different resonators hold different packet numbers, and averaging over them produces the smooth value $U$.
 
+What does this equation singify?
+It all hinges on the ratio $\varepsilon / k_B T$.
+Let's revisit our original, somewhat simple variant of $\mathbb{E}[p] = U / \varepsilon$.
+Rearranging that terms yields $U = \varepsilon \mathbb{E}[p]$.
 We can make this split explicit by writing
 
 <div style="overflow-x: auto; overflow-y: hidden;">
@@ -1184,11 +1214,11 @@ $$
 \begin{align*}
 U
 &=
-\underbrace{\varepsilon}_{\text{energy per packet}}
-\underbrace{\frac{1}{\exp(\varepsilon/k_BT)-1}}_{\text{mean packet count }\bar n}
+\varepsilon
+\underbrace{\frac{1}{\exp(\varepsilon/k_BT)-1}}_{\text{mean packet count }\mathbb{E}[p]}
 \\
 &=
-\varepsilon\bar n.
+\varepsilon\mathbb{E}[p].
 \end{align*}
 $$
 </div>
@@ -1196,19 +1226,63 @@ $$
 If $\varepsilon\ll k_BT$, a packet is cheap and many packet numbers are thermally accessible.
 If $\varepsilon\gg k_BT$, even the first packet is expensive and the resonator usually remains at zero.
 That second case is exactly the mechanism classical physics was missing.
+So what happens to a cold wall?
+If the thermal energy $k_BT$ is much smaller than a single packet $\varepsilon$, the exponential in the denominator becomes huge and the $-1$ next to it no longer matters,
 
-#### The counting unit refuses to disappear
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+k_BT\ll\varepsilon:
+\qquad
+\mathbb{E}[p]
+&=
+\frac{1}{\underbrace{\exp(\varepsilon/k_BT)}_{\gg 1}-1}
+\\
+&\approx
+\exp\left(-\frac{\varepsilon}{k_BT}\right) \qquad \text{(drop the -1 for very large $\exp(\varepsilon /k_B T)$)}
+\\
+&\approx
+0.
+\end{align*}
+$$
+</div>
+
+For very low temperatures, the $k_B T$ will simply not suffice to clear the threshold required to even get working with a single energy packet.
+It's similar to people having to clear a certain monetary threshold to even qualify for a loan.
+
+#### Is discrete energy here to stay?
 
 So far $\varepsilon$ might still look like temporary scaffolding.
 Boltzmann also divided continuous phase space into small cells when counting, and a classical calculation normally lets the cell size go to zero at the end.
 Can we do that here as well?
 
-For $\varepsilon\ll k_BT$, the exponential becomes
+For $\varepsilon\ll k_BT$, the ratio $x=\varepsilon/k_BT$ is tiny.
+The Taylor series of the exponential around $x=0$ is
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+\exp(x)
+&=
+\sum_{n=0}^{\infty}\frac{x^n}{n!}
+\\
+&=
+1+x+\frac{x^2}{2}+\frac{x^3}{6}+\ldots
+\end{align*}
+$$
+</div>
+
+Every further power of a tiny number is much tinier than the one before.
+For $x=0.01$ the quadratic term is only $0.00005$, so we can drop everything after the linear term,
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
 \begin{align*}
 \exp\left(\frac{\varepsilon}{k_BT}\right)
+&=
+1+\frac{\varepsilon}{k_BT}
++\underbrace{\frac{1}{2}\left(\frac{\varepsilon}{k_BT}\right)^2+\ldots}_{\approx 0}
+\\
 &\approx
 1+\frac{\varepsilon}{k_BT}.
 \end{align*}
@@ -1231,14 +1305,27 @@ k_BT.
 $$
 </div>
 
-There is our old equipartition result again.
-If we remove the energy element, the ultraviolet catastrophe walks straight back in.
-Planck therefore had to keep $\varepsilon$ finite.
+There is our old equipartition result again which assigns every resonator the same energy and makes the combined energy of resonators go to an implausible infinity.
+If we remove the energy element $\varepsilon$, the ultraviolet catastrophe walks straight back in.
+Planck therefore had to keep $\varepsilon$ in general and assign some finite value to it.
 
 But how should this finite packet depend on the resonator frequency?
-The measured blackbody spectrum obeys Wien's displacement law, so its shape depends on frequency and temperature through the ratio $\nu/T$.
-Our mean energy depends on the dimensionless ratio $\varepsilon(\nu)/(k_BT)$.
-For both ratios to carry the same frequency dependence, the packet has to be proportional to $\nu$,
+Experimentalists had already measured something about that.
+When you heat up a body, its spectrum keeps the same shape but its peak moves to higher frequencies, in proportion to the temperature.
+Double the temperature and the peak sits at twice the frequency,
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+\nu_{\text{peak}}
+&\propto
+T.
+\end{align*}
+$$
+</div>
+
+So if we add more (thermal) energy, we get higher frequency and maybe there's just a simple linear relationship?
+Planck next put that idea into practice and postulated the following:
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
@@ -1249,6 +1336,15 @@ h\nu.
 \end{align*}
 $$
 </div>
+
+which states that the energy packet is proportional to the frequency: a resonator which oscillates twice as fast can only trade energy in packets twice as big.
+This has an important consequence that in order to activate a higher frequency, we also need higher "whole sale" packets of energies. 
+With that result, let's think about the ultra violet catastrophe: It would imply that we couldn't pump continuous energy into higher frequencies to see them but would imply instead that we would need ever higher chunks of whole sale energy to get a higher frequency even "activated".
+For higher frequencies, we would need to aggregate every larger chunks of energy for a specific high frequency, a result that becomes ever less likely due to equipartition!
+Remember that equipartition distributes energy evenly.
+So if we accept the discrete energy, we can also make equipartition work in our favor!
+This is precisely what we saw in the higher frequencies in the observed spectrum: the spectra of higher frequencies drops off!
+This is a promising step in the right direction!
 
 The proportionality constant $h$ is Planck's new universal constant.
 The allowed resonator energies are therefore
@@ -1266,6 +1362,70 @@ $$
 </div>
 
 which is the equation we wrote at the start, except now we know where it came from.
+
+So how big is $h$?
+We only have to measure two things about a hot body: how much power it radiates and at which wavelength it glows the brightest.
+Planck's radiation law, which we will arrive at below, predicts both,
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+\text{power per area}
+&\propto
+\frac{k_B^4}{h^3c^2}\,T^4,
+\\
+\lambda_{\text{peak}}
+&\propto
+\frac{hc}{k_B}\,\frac{1}{T}.
+\end{align*}
+$$
+</div>
+
+Two equations, two unknowns $h$ and $k_B$.
+
+So how likely is it that a resonator actually gets hold of such a packet?
+
+A resonator borrows its energy $E$ from the rest of the wall, which acts as a heat bath with total energy $E_{\text{tot}}$.
+The more the resonator takes, the fewer ways $W_{\text{bath}}$ the bath has to arrange what is left.
+With $S=k_B\ln W$ from above and a Taylor expansion, since $E$ is tiny compared to $E_{\text{tot}}$, we obtain
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+P(E)
+&\propto
+W_{\text{bath}}(E_{\text{tot}}-E)
+\\
+&=
+\exp\left(\frac{S(E_{\text{tot}}-E)}{k_B}\right)
+\\
+&\approx
+\exp\left(\frac{S(E_{\text{tot}})}{k_B}
+-\frac{E}{k_B}\underbrace{\frac{\partial S}{\partial E_{\text{tot}}}}_{=1/T}\right)
+\\
+&\propto
+\exp\left(-\frac{E}{k_BT}\right).
+\end{align*}
+$$
+</div>
+
+This is the Boltzmann weight we used for the classical modes, but now the only allowed energies are $E=nh\nu$.
+Abbreviating $q=e^{-h\nu/k_BT}$, the probability of holding $p=n$ packets is $P(p=n)\propto q^n$.
+The geometric series $\sum_{n=0}^{\infty}q^n=1/(1-q)$ takes care of the normalization,
+
+<div style="overflow-x: auto; overflow-y: hidden;">
+$$
+\begin{align*}
+P(p=n)
+&=
+(1-q)\,q^n.
+\end{align*}
+$$
+</div>
+
+Every extra packet makes a state less likely by the same factor $q$.
+The chance of holding at least one packet is $1-P(p=0)=q$.
+For $h\nu=0.1\,k_BT$ that is about $0.9$, for $h\nu=k_BT$ about $0.37$ and for $h\nu=10\,k_BT$ a measly $0.000045$.
 
 Planck presented this argument on 14 December 1900.
 He had quantized the energy exchanged by his material resonators with the field.
@@ -1375,8 +1535,6 @@ $$
 
 The high-frequency modes have not disappeared from the cavity.
 They are still there, but they are exponentially unlikely to receive even one packet.
-
-{% include_relative html/2026-11-01-QuantumPhysics.html widget="planck-quantization" %}
 
 All that remains is to multiply the unchanged mode density by this new mean energy,
 
