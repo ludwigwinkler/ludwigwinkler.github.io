@@ -1,0 +1,3118 @@
+{% if include.widget == 'cavity-modes' %}
+<style>
+  .quantum-history-widget {
+    --qh-ink: #243340;
+    --qh-dim: #647783;
+    --qh-line: #dce5e9;
+    --qh-panel: #f7fafb;
+    --qh-teal: #147f7a;
+    --qh-teal-soft: #dcefed;
+    --qh-purple: #7153b8;
+    --qh-purple-soft: #ebe6f5;
+    --qh-amber: #a96100;
+    margin: 30px 0;
+    overflow: hidden;
+    color: var(--qh-ink);
+    background: #fff;
+    border: 1px solid var(--qh-line);
+    border-radius: 12px;
+    font: 400 14px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    box-shadow: 0 12px 30px rgba(36, 51, 64, 0.06);
+  }
+  .quantum-history-widget,
+  .quantum-history-widget * {
+    box-sizing: border-box;
+  }
+  .quantum-history-widget .qh-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 16px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--qh-line);
+  }
+  .quantum-history-widget .qh-title {
+    margin: 0;
+    color: var(--qh-ink);
+    font: 600 17px/1.35 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .quantum-history-widget .qh-kicker {
+    color: var(--qh-dim);
+    font-size: 11px;
+  }
+  .quantum-history-widget .qh-body {
+    padding: 20px;
+  }
+  .quantum-history-widget .qh-canvas-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    border: 1px solid #e6edef;
+    border-radius: 8px;
+    background: var(--qh-panel);
+  }
+  .quantum-history-widget canvas {
+    display: block;
+    width: max(100%, var(--qh-canvas-min, 640px));
+    height: auto;
+    background: var(--qh-panel);
+  }
+  .quantum-history-widget .qh-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+    margin-top: 18px;
+  }
+  .quantum-history-widget label {
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+    color: var(--qh-dim);
+    font-size: 12px;
+  }
+  .quantum-history-widget .qh-controls .hide {
+    display: none;
+  }
+  .quantum-history-widget label span {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .quantum-history-widget label output {
+    color: var(--qh-teal);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .quantum-history-widget input[type="range"] {
+    width: 100%;
+    accent-color: var(--qh-teal);
+  }
+  .quantum-history-widget .qh-caption {
+    margin: 14px 0 0;
+    color: var(--qh-dim);
+    font-size: 12px;
+  }
+  .quantum-history-widget .qh-stagebar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--qh-line);
+  }
+  .quantum-history-widget .qh-stagebar button {
+    min-width: 42px;
+    padding: 7px 10px;
+    color: var(--qh-teal);
+    background: #fff;
+    border: 1px solid #b8cfce;
+    border-radius: 6px;
+    cursor: pointer;
+    font: 600 12px/1.3 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .quantum-history-widget .qh-stagebar button:hover {
+    background: #edf7f4;
+  }
+  .quantum-history-widget .qh-stagebar button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .quantum-history-widget .qh-stage-caption {
+    color: var(--qh-dim);
+    font-size: 12px;
+  }
+  .quantum-history-widget .qh-stage-caption b {
+    margin-right: 7px;
+    color: var(--qh-teal);
+  }
+  .quantum-history-widget .qh-noscript {
+    margin: 0;
+    padding: 14px;
+    color: var(--qh-dim);
+    background: var(--qh-panel);
+    border: 1px solid var(--qh-line);
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .quantum-history-widget:not(.qh-js-ready) .qh-canvas-scroll,
+  .quantum-history-widget:not(.qh-js-ready) .qh-controls,
+  .quantum-history-widget:not(.qh-js-ready) .qh-stagebar,
+  .quantum-history-widget.qh-js-ready .qh-noscript {
+    display: none;
+  }
+  @media (max-width: 640px) {
+    .quantum-history-widget .qh-body {
+      padding: 16px;
+    }
+    .quantum-history-widget .qh-controls {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .quantum-history-widget *,
+    .quantum-history-widget *::before,
+    .quantum-history-widget *::after {
+      scroll-behavior: auto !important;
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>
+
+<div id="qh-cavity-modes" class="quantum-history-widget" role="group" aria-labelledby="qh-cavity-title">
+  <div class="qh-head">
+    <h4 id="qh-cavity-title" class="qh-title">Widget 1 — From a standing wave to the density of modes</h4>
+    <span class="qh-kicker">Six stages: reflection, modes, counting, equipartition, failure</span>
+  </div>
+  <div class="qh-body">
+    <p class="qh-noscript">This staged animation requires JavaScript. The surrounding article contains the complete derivation.</p>
+    <div class="qh-canvas-scroll" style="--qh-canvas-min:760px">
+      <canvas height="420" role="img" aria-label="A staged animation deriving cavity standing waves, mode counting, equipartition, and the ultraviolet catastrophe."></canvas>
+    </div>
+    <div class="qh-controls">
+      <label class="hide" data-half-wave-control>
+        <span>Half-wavelengths in the box <output data-half-wave-output>2.60</output></span>
+        <input data-half-wave type="range" min="1" max="6" step="0.02" value="2.6" aria-label="Number of half-wavelengths in the cavity">
+      </label>
+      <label class="hide" data-frequency-control>
+        <span>Frequency \(\nu/(c/2L)\) <output data-frequency-output>6.0</output></span>
+        <input data-frequency type="range" min="1" max="12" step="0.1" value="6" aria-label="Frequency in units of c over two L">
+      </label>
+      <label class="hide" data-temperature-control>
+        <span>Temperature \(T/T_0\) <output data-temperature-output>1.00</output></span>
+        <input data-temperature type="range" min="0.5" max="2" step="0.05" value="1" aria-label="Temperature relative to the reference temperature">
+      </label>
+    </div>
+    <div class="qh-stagebar">
+      <button type="button" data-prev aria-label="Previous animation stage">&larr;</button>
+      <div class="qh-stage-caption" data-stage-caption aria-live="polite"></div>
+      <button type="button" data-next>Next &rarr;</button>
+    </div>
+    <p class="qh-caption">The animation is intentionally wide so the mode lattice and sampled oscillator energies remain legible. On a narrow screen, scroll the figure horizontally.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById("qh-cavity-modes");
+  if (!root) return;
+  root.classList.add("qh-js-ready");
+
+  const C = {
+    amber: "#a96100", amber2: "#7153b8", cyan: "#147f7a", cyan2: "#2f6fad",
+    rust: "#c43b54", green: "#2b8a5f", violet: "#7153b8", ink: "#243340",
+    ink2: "#405361", mute: "#647783", faint: "#91a0aa", line: "#dce5e9",
+    line2: "#b8c5cb", panel: "#ffffff", panel2: "#f7fafb"
+  };
+  const MONO = "12px ui-monospace, SFMono-Regular, Consolas, monospace";
+  const MONO_SMALL = "11px ui-monospace, SFMono-Regular, Consolas, monospace";
+  const canvas = root.querySelector("canvas");
+  const logicalHeight = 420;
+  const halfWaveInput = root.querySelector("[data-half-wave]");
+  const frequencyInput = root.querySelector("[data-frequency]");
+  const temperatureInput = root.querySelector("[data-temperature]");
+  const halfWaveOutput = root.querySelector("[data-half-wave-output]");
+  const frequencyOutput = root.querySelector("[data-frequency-output]");
+  const temperatureOutput = root.querySelector("[data-temperature-output]");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let surface = setupCanvas();
+  let stage = 0;
+  let time = 0;
+  let selectedMode = [3, 2];
+  let patternCanvas = null;
+  let patternKey = "";
+
+  function setupCanvas() {
+    const height = logicalHeight;
+    const width = canvas.clientWidth || 760;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    canvas.style.height = `${height}px`;
+    const context = canvas.getContext("2d");
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    return { context, width, height };
+  }
+
+  function show(element, visible) {
+    element.classList.toggle("hide", !visible);
+  }
+
+  function line(context, x1, y1, x2, y2, color, width = 1, dash = []) {
+    context.save();
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.setLineDash(dash);
+    context.beginPath();
+    context.moveTo(x1, y1);
+    context.lineTo(x2, y2);
+    context.stroke();
+    context.restore();
+  }
+
+  function dot(context, x, y, radius, color) {
+    context.fillStyle = color;
+    context.beginPath();
+    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.fill();
+  }
+
+  function label(context, value, x, y, align = "left", color = C.mute, font = MONO) {
+    context.save();
+    context.font = font;
+    context.fillStyle = color;
+    context.textAlign = align;
+    context.textBaseline = "middle";
+    context.fillText(value, x, y);
+    context.restore();
+  }
+
+  function seededRandom(seed) {
+    return function random() {
+      seed |= 0;
+      seed = seed + 0x6D2B79F5 | 0;
+      let value = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      value = value + Math.imul(value ^ value >>> 7, 61 | value) ^ value;
+      return ((value ^ value >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function gaussian(random = Math.random) {
+    let u = 0;
+    let v = 0;
+    while (u === 0) u = random();
+    while (v === 0) v = random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  const dataRandom = seededRandom(11);
+  const measuredShape = [];
+  for (let x = 0.3; x <= 8; x += 0.35) {
+    measuredShape.push([x, 1 + 0.05 * gaussian(dataRandom)]);
+  }
+
+  const maxShell = 13;
+  const shellCounts = new Array(maxShell + 1).fill(0);
+  for (let nx = 1; nx <= maxShell; nx += 1) {
+    for (let ny = 1; ny <= maxShell; ny += 1) {
+      for (let nz = 1; nz <= maxShell; nz += 1) {
+        const shell = Math.floor(Math.sqrt(nx * nx + ny * ny + nz * nz));
+        if (shell >= 1 && shell <= maxShell) shellCounts[shell] += 1;
+      }
+    }
+  }
+
+  const oscillatorFrequencies = [1, 2, 4];
+  const samples = oscillatorFrequencies.map(() => ({ energies: [], sum: 0, count: 0 }));
+
+  function sampleOscillators() {
+    oscillatorFrequencies.forEach((omega, index) => {
+      const p = gaussian();
+      const q = gaussian() / omega;
+      const energy = 0.5 * p * p + 0.5 * omega * omega * q * q;
+      const sample = samples[index];
+      sample.energies.push(energy);
+      if (sample.energies.length > 400) sample.energies.shift();
+      sample.sum += energy;
+      sample.count += 1;
+    });
+  }
+
+  function resetSamples() {
+    samples.forEach(sample => {
+      sample.energies = [];
+      sample.sum = 0;
+      sample.count = 0;
+    });
+  }
+
+  function modePattern(nx, ny, size) {
+    const key = `${nx},${ny},${size}`;
+    if (patternKey === key) return patternCanvas;
+    const offscreen = document.createElement("canvas");
+    offscreen.width = size;
+    offscreen.height = size;
+    const context = offscreen.getContext("2d");
+    const image = context.createImageData(size, size);
+    for (let y = 0; y < size; y += 1) {
+      for (let x = 0; x < size; x += 1) {
+        const value = Math.sin(nx * Math.PI * (x + 0.5) / size) * Math.sin(ny * Math.PI * (y + 0.5) / size);
+        const offset = (y * size + x) * 4;
+        const strength = Math.abs(value);
+        if (value > 0) {
+          image.data[offset] = 169;
+          image.data[offset + 1] = 97;
+          image.data[offset + 2] = 0;
+        } else {
+          image.data[offset] = 20;
+          image.data[offset + 1] = 127;
+          image.data[offset + 2] = 122;
+        }
+        image.data[offset + 3] = Math.round(35 + 210 * strength);
+      }
+    }
+    context.putImageData(image, 0, 0);
+    patternCanvas = offscreen;
+    patternKey = key;
+    return offscreen;
+  }
+
+  function drawWave(context, x0, x1, centerY, amplitude, wave, color, width = 2) {
+    context.beginPath();
+    for (let index = 0; index <= 200; index += 1) {
+      const fraction = index / 200;
+      const y = centerY - amplitude * wave(fraction);
+      if (index === 0) context.moveTo(x0, y);
+      else context.lineTo(x0 + fraction * (x1 - x0), y);
+    }
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.stroke();
+  }
+
+  function draw() {
+    const { context, width, height } = surface;
+    context.clearRect(0, 0, width, height);
+    const left = 70;
+    const right = width - 40;
+
+    if (stage === 0) {
+      const waveNumber = 3 * Math.PI;
+      const omega = 2.2;
+      const rows = [
+        ["right-going  sin(kx - wt)", fraction => Math.sin(waveNumber * fraction - omega * time), C.cyan],
+        ["return wave  +sin(kx + wt), required to keep E = 0 at the wall", fraction => Math.sin(waveNumber * fraction + omega * time), C.violet],
+        ["sum = 2 sin(kx) cos(wt): a standing wave", fraction => Math.sin(waveNumber * fraction - omega * time) + Math.sin(waveNumber * fraction + omega * time), C.amber]
+      ];
+      rows.forEach((row, index) => {
+        const centerY = 70 + index * 120;
+        line(context, left, centerY - 50, left, centerY + 50, C.line2, 4);
+        line(context, right, centerY - 50, right, centerY + 50, C.line2, 4);
+        line(context, left, centerY, right, centerY, C.line);
+        drawWave(context, left, right, centerY, index === 2 ? 22 : 38, row[1], row[2], index === 2 ? 2.6 : 1.8);
+        label(context, row[0], left + 8, centerY - 56, "left", row[2], MONO_SMALL);
+      });
+      label(context, "conducting walls: E = 0 here", left, height - 12, "left", C.mute, MONO_SMALL);
+      label(context, "at x = 0 the incoming and reflected fields cancel at every instant", right, height - 12, "right", C.mute, MONO_SMALL);
+    } else if (stage === 1) {
+      const halfWaves = Number(halfWaveInput.value);
+      const centerY = 130;
+      const amplitude = 70;
+      const waveNumber = halfWaves * Math.PI;
+      line(context, left, centerY - 90, left, centerY + 90, C.line2, 4);
+      line(context, right, centerY - 90, right, centerY + 90, C.line2, 4);
+      line(context, left, centerY, right, centerY, C.line);
+      const oscillation = Math.cos(2.2 * time);
+      drawWave(context, left, right, centerY, amplitude, fraction => Math.sin(waveNumber * fraction) * oscillation, C.amber, 2.6);
+      drawWave(context, left, right, centerY, amplitude, fraction => Math.sin(waveNumber * fraction), "rgba(169,97,0,.2)", 1);
+      drawWave(context, left, right, centerY, amplitude, fraction => -Math.sin(waveNumber * fraction), "rgba(169,97,0,.2)", 1);
+      const endValue = Math.sin(waveNumber);
+      const fits = Math.abs(endValue) < 0.03;
+      if (fits) {
+        dot(context, right, centerY, 6, C.green);
+        label(context, `fits: n = ${Math.round(halfWaves)},  k = n pi/L,  nu = n c/2L`, right, centerY + 108, "right", C.green, MONO_SMALL);
+      } else {
+        dot(context, right, centerY - amplitude * endValue * oscillation, 6, C.rust);
+        line(context, right, centerY, right, centerY - amplitude * endValue, C.rust, 3);
+        label(context, `E is non-zero at the wall: ${halfWaves.toFixed(2)} half-waves do not fit`, right, centerY + 108, "right", C.rust, MONO_SMALL);
+      }
+      label(context, `E(x,t) = sin(kx) cos(wt),  k = ${halfWaves.toFixed(2)} pi/L`, left, centerY - 98, "left", C.ink2, MONO_SMALL);
+      const ladderY = height - 70;
+      line(context, left, ladderY, right, ladderY, C.line2);
+      label(context, "allowed frequencies in 1D: an evenly spaced ladder", left, ladderY - 26, "left", C.mute, MONO_SMALL);
+      for (let n = 1; n <= 6; n += 1) {
+        const x = left + n / 6.5 * (right - left);
+        line(context, x, ladderY - 10, x, ladderY + 10, C.amber2, 2);
+        label(context, `nu${n}`, x, ladderY + 25, "center", C.faint, MONO_SMALL);
+      }
+      const markerX = left + halfWaves / 6.5 * (right - left);
+      dot(context, markerX, ladderY, 5, fits ? C.green : C.rust);
+    } else if (stage === 2) {
+      const frequency = Number(frequencyInput.value);
+      const maxIndex = 12;
+      const originX = left;
+      const originY = height - 50;
+      const cell = Math.min((width * 0.5 - left) / (maxIndex + 1), (originY - 40) / (maxIndex + 1));
+      const xFor = value => originX + value * cell;
+      const yFor = value => originY - value * cell;
+      line(context, originX, originY, originX + (maxIndex + 1) * cell, originY, C.line2);
+      line(context, originX, originY, originX, originY - (maxIndex + 1) * cell, C.line2);
+      label(context, "n_x", originX + (maxIndex + 1) * cell + 6, originY + 4);
+      label(context, "n_y", originX - 8, originY - (maxIndex + 1) * cell + 4, "right");
+      let inside = 0;
+      for (let nx = 1; nx <= maxIndex; nx += 1) {
+        for (let ny = 1; ny <= maxIndex; ny += 1) {
+          const radius = Math.hypot(nx, ny);
+          const included = radius <= frequency;
+          if (included) inside += 1;
+          const selected = nx === selectedMode[0] && ny === selectedMode[1];
+          dot(context, xFor(nx), yFor(ny), selected ? 5 : 3, selected ? C.amber2 : included ? C.amber : C.faint);
+        }
+      }
+      context.save();
+      context.strokeStyle = C.cyan;
+      context.setLineDash([4, 4]);
+      context.beginPath();
+      context.arc(originX, originY, frequency * cell, -Math.PI / 2, 0);
+      context.stroke();
+      context.restore();
+      label(context, `radius nu = ${frequency.toFixed(1)}`, xFor(frequency * 0.72) + 6, yFor(frequency * 0.72) - 6, "left", C.cyan, MONO_SMALL);
+      label(context, `counted ${inside} modes; quarter-disc area = ${(Math.PI * frequency * frequency / 4).toFixed(1)}`, left, 22, "left", C.ink2, MONO_SMALL);
+      const patternSize = Math.min(width * 0.5 - 70, height - 120);
+      const pattern = modePattern(selectedMode[0], selectedMode[1], 96);
+      const patternX = width - 40 - patternSize;
+      const patternY = 50;
+      context.drawImage(pattern, patternX, patternY, patternSize, patternSize);
+      context.strokeStyle = C.line2;
+      context.strokeRect(patternX, patternY, patternSize, patternSize);
+      label(context, `mode (${selectedMode[0]},${selectedMode[1]}),  nu = ${Math.hypot(...selectedMode).toFixed(2)} c/2L`, patternX + patternSize, patternY + patternSize + 16, "right", C.amber2, MONO_SMALL);
+      label(context, "click a lattice point to inspect its standing-wave pattern", patternX + patternSize, patternY - 8, "right", C.faint, MONO_SMALL);
+    } else if (stage === 3) {
+      const frequency = Number(frequencyInput.value);
+      const top = 40;
+      const bottom = height - 60;
+      const xFor = value => left + (value - 0.5) / 13 * (right - left);
+      const yFor = count => bottom - count / 260 * (bottom - top);
+      line(context, left, bottom, right, bottom, C.line2);
+      line(context, left, top, left, bottom, C.line2);
+      label(context, "frequency shell", right, bottom + 30, "right");
+      label(context, "actual integer triples in each 3D shell", left + 4, top - 12);
+      for (let n = 1; n <= 12; n += 1) {
+        const x = xFor(n);
+        const barWidth = (right - left) / 13 * 0.7;
+        const highlighted = Math.floor(frequency) === n;
+        context.fillStyle = highlighted ? C.amber2 : "rgba(169,97,0,.48)";
+        context.fillRect(x - barWidth / 2, yFor(shellCounts[n]), barWidth, bottom - yFor(shellCounts[n]));
+        label(context, n, x, bottom + 16, "center", C.faint, MONO_SMALL);
+        label(context, shellCounts[n], x, yFor(shellCounts[n]) - 6, "center", highlighted ? C.amber2 : C.faint, MONO_SMALL);
+      }
+      context.beginPath();
+      for (let nu = 0.5; nu <= 12.5; nu += 0.1) {
+        const x = xFor(nu);
+        const y = yFor(Math.PI * nu * nu / 2);
+        if (nu === 0.5) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      }
+      context.strokeStyle = C.cyan;
+      context.lineWidth = 2;
+      context.stroke();
+      label(context, "solid curve: shell area (pi/2) nu^2", left + 10, top + 8, "left", C.cyan, MONO_SMALL);
+      const selectedShell = Math.max(1, Math.min(12, Math.floor(frequency)));
+      label(context, `shell ${selectedShell} <= |n| < ${selectedShell + 1}: ${shellCounts[selectedShell]} modes, before polarisation`, right - 6, top + 30, "right", C.amber2, MONO_SMALL);
+    } else if (stage === 4) {
+      const top = 50;
+      const bottom = height - 60;
+      const columnWidth = (right - left) / 3;
+      oscillatorFrequencies.forEach((omega, index) => {
+        const x0 = left + index * columnWidth + 20;
+        const x1 = left + (index + 1) * columnWidth - 20;
+        const sample = samples[index];
+        const mean = sample.count ? sample.sum / sample.count : 0;
+        const yFor = energy => bottom - Math.min(energy, 6) / 6 * (bottom - top);
+        line(context, x0, bottom, x1, bottom, C.line2);
+        line(context, x0, top, x0, bottom, C.line2);
+        sample.energies.forEach((energy, sampleIndex) => {
+          const x = x0 + 8 + sampleIndex / 400 * (x1 - x0 - 16);
+          dot(context, x, yFor(energy), 1.4, index === 0 ? C.cyan : index === 1 ? C.violet : C.amber);
+        });
+        line(context, x0, yFor(1), x1, yFor(1), C.rust, 1, [4, 4]);
+        line(context, x0, yFor(mean), x1, yFor(mean), C.ink, 2);
+        label(context, `omega = ${omega},  E = p^2/2 + omega^2 q^2/2`, x0, top - 26, "left", C.ink2, MONO_SMALL);
+        label(context, `(q,p) sampled from exp(-E/kBT)`, x0, top - 12, "left", C.faint, MONO_SMALL);
+        label(context, `<E> = ${mean.toFixed(3)} kBT  (n=${sample.count})`, x0, bottom + 16, "left", C.ink2, MONO_SMALL);
+      });
+      label(context, "dashed line = 1 kBT; every oscillator converges to the same mean, whatever its frequency", left, bottom + 34, "left", C.faint, MONO_SMALL);
+      label(context, "nu^2 modes times kBT per mode gives an infinite total energy", left, bottom + 48, "left", C.rust, MONO_SMALL);
+    } else {
+      const temperature = Number(temperatureInput.value);
+      const top = 40;
+      const bottom = height - 70;
+      const xMax = 8;
+      const yMax = 2.3;
+      const xFor = value => left + value / xMax * (right - left);
+      const yFor = value => bottom - Math.min(value, yMax) / yMax * (bottom - top);
+      line(context, left, bottom, right, bottom, C.line2);
+      line(context, left, top, left, bottom, C.line2);
+      label(context, "frequency  nu  (units of kBT0/h)", right, bottom + 30, "right");
+      label(context, "energy per mode  (units of kBT0)", left + 4, top - 12);
+      for (let tick = 1; tick <= 8; tick += 1) label(context, tick, xFor(tick), bottom + 16, "center", C.faint, MONO_SMALL);
+      for (let n = 1; n <= 32; n += 1) line(context, xFor(n * 0.25), bottom, xFor(n * 0.25), bottom - 5, C.amber2);
+      context.fillStyle = "rgba(196,59,84,.10)";
+      context.fillRect(left, yFor(temperature), right - left, bottom - yFor(temperature));
+      line(context, left, yFor(temperature), right, yFor(temperature), C.rust, 2.5);
+      label(context, `classical: every mode holds kBT = ${temperature.toFixed(2)}, forever`, xFor(0.2), yFor(temperature) - 8, "left", C.rust, MONO_SMALL);
+      measuredShape.forEach(([x, noise]) => {
+        const energy = x / Math.expm1(x / temperature) * noise;
+        dot(context, xFor(x), yFor(energy), 3.2, C.cyan);
+      });
+      line(context, xFor(temperature), bottom, xFor(temperature), top + 30, C.cyan, 1, [3, 4]);
+      label(context, "cutoff nu approximately kBT/h, moves with T", xFor(temperature) + 6, top + 42, "left", C.cyan, MONO_SMALL);
+      label(context, "measured modes above the cutoff hold almost nothing", xFor(2.6), yFor(0.72), "left", C.cyan, MONO_SMALL);
+      label(context, "Classical physics has no constant that converts kBT into a frequency.", left, bottom + 46, "left", C.ink2, MONO_SMALL);
+      label(context, "Planck's h supplies the missing scale: nu_cutoff approximately kBT/h.", left, bottom + 60, "left", C.ink2, MONO_SMALL);
+    }
+
+    halfWaveOutput.value = Number(halfWaveInput.value).toFixed(2);
+    frequencyOutput.value = Number(frequencyInput.value).toFixed(1);
+    temperatureOutput.value = Number(temperatureInput.value).toFixed(2);
+  }
+
+  const captions = [
+    "Why a standing wave. A conductor forces the electric field to vanish at its surface. The return wave is exactly what cancels the incoming wave at the wall; together they oscillate in place.",
+    "Which standing waves. Drag the wavelength. Only an integer number of half-waves can satisfy E=0 at both walls, producing the evenly spaced one-dimensional frequency ladder.",
+    "Two dimensions. Modes become lattice points (n_x,n_y). Drag the radius and compare the number of points inside the quarter-disc with its area. Click a point to inspect its field pattern.",
+    "Three dimensions. The modes below nu fill an eighth-sphere, so the number in a thin shell grows as nu squared. The bars are actual integer-triple counts.",
+    "Equipartition. The moving dots are oscillator energies sampled from the Boltzmann distribution. Different frequencies all converge to the same mean energy kBT.",
+    "Where classical physics breaks. Every mode receives kBT forever, while the measured energy per mode dies above a temperature-dependent cutoff. Drag the temperature."
+  ];
+
+  function setStage(nextStage) {
+    stage = Math.max(0, Math.min(captions.length - 1, nextStage));
+    root.querySelector("[data-stage-caption]").innerHTML = `<b>${stage + 1}/${captions.length}</b>${captions[stage]}`;
+    root.querySelector("[data-prev]").disabled = stage === 0;
+    root.querySelector("[data-next]").disabled = stage === captions.length - 1;
+    show(root.querySelector("[data-half-wave-control]"), stage === 1);
+    show(root.querySelector("[data-frequency-control]"), stage === 2 || stage === 3);
+    show(root.querySelector("[data-temperature-control]"), stage === 5);
+    if (stage === 4) {
+      resetSamples();
+      if (reduceMotion) {
+        for (let index = 0; index < 300; index += 1) sampleOscillators();
+      }
+    }
+    draw();
+  }
+
+  root.querySelector("[data-prev]").addEventListener("click", () => setStage(stage - 1));
+  root.querySelector("[data-next]").addEventListener("click", () => setStage(stage + 1));
+  halfWaveInput.addEventListener("input", draw);
+  frequencyInput.addEventListener("input", draw);
+  temperatureInput.addEventListener("input", draw);
+  canvas.addEventListener("click", event => {
+    if (stage !== 2) return;
+    const rectangle = canvas.getBoundingClientRect();
+    const scaleX = surface.width / rectangle.width;
+    const scaleY = surface.height / rectangle.height;
+    const x = (event.clientX - rectangle.left) * scaleX;
+    const y = (event.clientY - rectangle.top) * scaleY;
+    const maxIndex = 12;
+    const originX = 70;
+    const originY = surface.height - 50;
+    const cell = Math.min((surface.width * 0.5 - 70) / (maxIndex + 1), (originY - 40) / (maxIndex + 1));
+    const nx = Math.round((x - originX) / cell);
+    const ny = Math.round((originY - y) / cell);
+    if (nx >= 1 && nx <= maxIndex && ny >= 1 && ny <= maxIndex) {
+      selectedMode = [nx, ny];
+      draw();
+    }
+  });
+
+  const resize = () => {
+    surface = setupCanvas();
+    draw();
+  };
+  window.addEventListener("resize", resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(root.querySelector(".qh-canvas-scroll"));
+
+  setStage(0);
+  if (!reduceMotion) {
+    let previous = performance.now();
+    const animate = now => {
+      const delta = Math.min(0.05, (now - previous) / 1000);
+      previous = now;
+      time += delta;
+      if (stage === 4) sampleOscillators();
+      if (stage === 0 || stage === 1 || stage === 4) draw();
+      requestAnimationFrame(animate);
+    };
+    requestAnimationFrame(animate);
+  }
+})();
+</script>
+
+{% elsif include.widget == "planck-quantization" %}
+<div id="qh-planck-quantization" class="quantum-history-widget" role="group" aria-labelledby="qh-planck-title">
+  <div class="qh-head">
+    <h4 id="qh-planck-title" class="qh-title">High-frequency modes become expensive</h4>
+    <span class="qh-kicker">Data, classical failure, quantization and occupancy</span>
+  </div>
+  <div class="qh-body">
+    <p class="qh-noscript">This staged animation requires JavaScript. The surrounding article contains the complete derivation.</p>
+    <div class="qh-canvas-scroll" style="--qh-canvas-min:720px">
+      <canvas height="360" role="img" aria-label="A staged animation comparing measured blackbody data, the classical divergence, Planck quantization, and discrete-level occupation probabilities."></canvas>
+    </div>
+    <div class="qh-controls">
+      <label class="hide" data-step-control>
+        <span>Step size relative to \(h\nu\) <output data-step-output>0.00</output></span>
+        <input data-step type="range" min="0" max="1" step="0.01" value="0" aria-label="Quantization step from continuous classical energy to Planck's h nu">
+      </label>
+      <label class="hide" data-probe-control>
+        <span>Probe mode \(h\nu/k_BT\) <output data-probe-output>0.60</output></span>
+        <input data-probe type="range" min="0.2" max="6" step="0.05" value="0.6" aria-label="Probe frequency h nu over k B T">
+      </label>
+    </div>
+    <div class="qh-stagebar">
+      <button type="button" data-prev aria-label="Previous animation stage">&larr;</button>
+      <div class="qh-stage-caption" data-stage-caption aria-live="polite"></div>
+      <button type="button" data-next>Next &rarr;</button>
+    </div>
+    <p class="qh-caption">At the final stage, move the probe across the spectrum to see the discrete Boltzmann distribution for that particular mode.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById("qh-planck-quantization");
+  if (!root) return;
+  root.classList.add("qh-js-ready");
+
+  const C = {
+    amber: "#a96100", amber2: "#7153b8", cyan: "#147f7a", rust: "#c43b54",
+    ink: "#243340", ink2: "#405361", mute: "#647783", faint: "#91a0aa",
+    line: "#dce5e9", line2: "#b8c5cb", panel: "#ffffff", panel2: "#f7fafb"
+  };
+  const MONO = "12px ui-monospace, SFMono-Regular, Consolas, monospace";
+  const MONO_SMALL = "11px ui-monospace, SFMono-Regular, Consolas, monospace";
+  const canvas = root.querySelector("canvas");
+  const logicalHeight = 360;
+  const stepInput = root.querySelector("[data-step]");
+  const probeInput = root.querySelector("[data-probe]");
+  const stepOutput = root.querySelector("[data-step-output]");
+  const probeOutput = root.querySelector("[data-probe-output]");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let surface = setupCanvas();
+  let stage = 0;
+  let animation = null;
+
+  function setupCanvas() {
+    const height = logicalHeight;
+    const width = canvas.clientWidth || 720;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    canvas.style.height = `${height}px`;
+    const context = canvas.getContext("2d");
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    return { context, width, height };
+  }
+
+  function show(element, visible) {
+    element.classList.toggle("hide", !visible);
+  }
+
+  function line(context, x1, y1, x2, y2, color, width = 1, dash = []) {
+    context.save();
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.setLineDash(dash);
+    context.beginPath();
+    context.moveTo(x1, y1);
+    context.lineTo(x2, y2);
+    context.stroke();
+    context.restore();
+  }
+
+  function dot(context, x, y, radius, color) {
+    context.fillStyle = color;
+    context.beginPath();
+    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.fill();
+  }
+
+  function label(context, value, x, y, align = "left", color = C.mute, font = MONO) {
+    context.save();
+    context.font = font;
+    context.fillStyle = color;
+    context.textAlign = align;
+    context.textBaseline = "middle";
+    context.fillText(value, x, y);
+    context.restore();
+  }
+
+  function seededRandom(seed) {
+    return function random() {
+      seed |= 0;
+      seed = seed + 0x6D2B79F5 | 0;
+      let value = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      value = value + Math.imul(value ^ value >>> 7, 61 | value) ^ value;
+      return ((value ^ value >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function gaussian(random) {
+    let u = 0;
+    let v = 0;
+    while (u === 0) u = random();
+    while (v === 0) v = random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  const random = seededRandom(7);
+  const measured = [];
+  for (let x = 0.35; x <= 7; x += 0.33) {
+    const y = x * x * x / Math.expm1(x);
+    measured.push([x, y * (1 + 0.04 * gaussian(random))]);
+  }
+
+  function meanEnergy(step) {
+    if (step < 1e-6) return 1;
+    return step / Math.expm1(step);
+  }
+
+  function spectrum(x, quantization) {
+    return x * x * meanEnergy(quantization * x);
+  }
+
+  function draw() {
+    const { context, width, height } = surface;
+    const quantization = Number(stepInput.value);
+    const xMax = 7;
+    const yMax = 1.9;
+    const left = 56;
+    const right = 20;
+    const top = 22;
+    const bottom = 44;
+    const xFor = x => left + x / xMax * (width - left - right);
+    const yFor = y => top + (1 - y / yMax) * (height - top - bottom);
+
+    context.clearRect(0, 0, width, height);
+    line(context, left, yFor(0), width - right, yFor(0), C.line2);
+    line(context, left, top, left, yFor(0), C.line2);
+    for (let tick = 1; tick <= 6; tick += 1) {
+      line(context, xFor(tick), yFor(0), xFor(tick), yFor(0) + 4, C.line2);
+      label(context, tick, xFor(tick), yFor(0) + 16, "center", C.mute, MONO_SMALL);
+    }
+    label(context, "frequency  h nu / kBT", width - right, yFor(0) + 32, "right");
+    label(context, "energy per unit frequency", left + 4, top + 2);
+
+    if (stage >= 1) {
+      context.beginPath();
+      for (let x = 0; x <= xMax; x += 0.05) {
+        const y = spectrum(x, 0);
+        const plotX = xFor(x);
+        const plotY = yFor(Math.min(y, yMax * 1.05));
+        if (x === 0) context.moveTo(plotX, plotY);
+        else context.lineTo(plotX, plotY);
+      }
+      context.strokeStyle = C.rust;
+      context.lineWidth = 2;
+      context.setLineDash([6, 5]);
+      context.stroke();
+      context.setLineDash([]);
+      label(context, "classical: kBT per mode times nu^2 modes, so the curve diverges", xFor(0.25), yFor(1.6), "left", C.rust);
+    }
+
+    if (stage >= 2) {
+      context.beginPath();
+      for (let x = 0; x <= xMax; x += 0.05) {
+        const y = spectrum(x, quantization);
+        const plotX = xFor(x);
+        const plotY = yFor(Math.min(y, yMax * 1.05));
+        if (x === 0) context.moveTo(plotX, plotY);
+        else context.lineTo(plotX, plotY);
+      }
+      context.strokeStyle = C.amber;
+      context.lineWidth = 2.5;
+      context.stroke();
+      label(context, `quantized energy step = ${quantization.toFixed(2)} h nu`, xFor(4.15), yFor(0.5), "left", C.amber);
+    }
+
+    measured.forEach(([x, y]) => dot(context, xFor(x), yFor(y), 3.2, C.cyan));
+    if (stage === 0) label(context, "measured spectrum of a hot cavity at fixed T", xFor(2.55), yFor(1.2), "left", C.cyan);
+
+    if (stage >= 3) {
+      const probe = Number(probeInput.value);
+      const packetPrice = quantization * probe;
+      const insetWidth = 236;
+      const insetHeight = 132;
+      const insetX = width - right - insetWidth;
+      const insetY = top + 4;
+      context.fillStyle = "rgba(255,255,255,.96)";
+      context.fillRect(insetX, insetY, insetWidth, insetHeight);
+      context.strokeStyle = C.line2;
+      context.strokeRect(insetX, insetY, insetWidth, insetHeight);
+      label(context, `mode h nu/kBT = ${probe.toFixed(2)}, packet price = ${packetPrice.toFixed(2)} kBT`, insetX + 8, insetY + 16, "left", C.ink2, MONO_SMALL);
+
+      const levelCount = 8;
+      const probabilities = [];
+      let normalization = 0;
+      if (packetPrice < 1e-6) {
+        for (let n = 0; n < levelCount; n += 1) probabilities.push(1 / levelCount);
+      } else {
+        for (let n = 0; n < levelCount; n += 1) {
+          const weight = Math.exp(-n * packetPrice);
+          probabilities.push(weight);
+          normalization += weight;
+        }
+        for (let n = 0; n < levelCount; n += 1) probabilities[n] /= normalization;
+      }
+
+      const barWidth = (insetWidth - 24) / levelCount;
+      probabilities.forEach((probability, n) => {
+        const barHeight = probability * (insetHeight - 50);
+        context.fillStyle = n === 0 ? C.mute : C.amber;
+        context.fillRect(insetX + 12 + n * barWidth + 2, insetY + insetHeight - 24 - barHeight, barWidth - 4, barHeight);
+        label(context, `n=${n}`, insetX + 12 + n * barWidth + barWidth / 2, insetY + insetHeight - 10, "center", C.faint, MONO_SMALL);
+      });
+
+      if (packetPrice < 1e-6) {
+        label(context, "continuous ledger: levels crowd together and <E> = kBT", insetX + 8, insetY + 30, "left", C.rust, MONO_SMALL);
+      } else {
+        label(context, `<E> = ${meanEnergy(packetPrice).toFixed(3)} kBT  (classical: 1.000)`, insetX + 8, insetY + 30, "left", C.amber2, MONO_SMALL);
+      }
+
+      const probeEnergy = spectrum(probe, quantization);
+      line(context, xFor(probe), yFor(0), xFor(probe), yFor(probeEnergy), C.amber2, 1, [3, 3]);
+      dot(context, xFor(probe), yFor(probeEnergy), 4, C.amber2);
+    }
+
+    stepOutput.value = quantization.toFixed(2);
+    probeOutput.value = Number(probeInput.value).toFixed(2);
+  }
+
+  const captions = [
+    "The data. The measured spectrum rises, reaches a maximum, and falls. The cyan points are a reproducible noisy sample of Planck's curve.",
+    "The classical prediction. Equipartition gives every mode kBT and the number of modes grows as nu squared, so the dashed curve rises without bound.",
+    "Planck's patch. Move from a continuous energy ledger toward finite steps h nu. The high-frequency end collapses while the low-frequency end remains classical.",
+    "Why it works. Pick a mode and inspect its Boltzmann-weighted levels. Once one packet costs more than kBT, even n=1 is rare and the mode is starved."
+  ];
+
+  function animateStep(target) {
+    if (animation) cancelAnimationFrame(animation);
+    if (reduceMotion) {
+      stepInput.value = String(target);
+      draw();
+      return;
+    }
+    const advance = () => {
+      const current = Number(stepInput.value);
+      if (Math.abs(current - target) < 0.01) {
+        stepInput.value = String(target);
+        animation = null;
+        draw();
+        return;
+      }
+      stepInput.value = (current + (target - current) * 0.06).toFixed(3);
+      draw();
+      animation = requestAnimationFrame(advance);
+    };
+    animation = requestAnimationFrame(advance);
+  }
+
+  function setStage(nextStage) {
+    stage = Math.max(0, Math.min(captions.length - 1, nextStage));
+    root.querySelector("[data-stage-caption]").innerHTML = `<b>${stage + 1}/${captions.length}</b>${captions[stage]}`;
+    root.querySelector("[data-prev]").disabled = stage === 0;
+    root.querySelector("[data-next]").disabled = stage === captions.length - 1;
+    show(root.querySelector("[data-step-control]"), stage >= 2);
+    show(root.querySelector("[data-probe-control]"), stage >= 3);
+    if (stage === 2 && Number(stepInput.value) === 0) animateStep(1);
+    draw();
+  }
+
+  root.querySelector("[data-prev]").addEventListener("click", () => setStage(stage - 1));
+  root.querySelector("[data-next]").addEventListener("click", () => setStage(stage + 1));
+  stepInput.addEventListener("input", () => {
+    if (animation) {
+      cancelAnimationFrame(animation);
+      animation = null;
+    }
+    draw();
+  });
+  probeInput.addEventListener("input", draw);
+
+  const resize = () => {
+    surface = setupCanvas();
+    draw();
+  };
+  window.addEventListener("resize", resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(root.querySelector(".qh-canvas-scroll"));
+  setStage(0);
+})();
+</script>
+{% elsif include.widget == "planck-packets" %}
+<style>
+  .pp-widget {
+    --pp-ink: #253e49;
+    --pp-muted: #607983;
+    --pp-teal: #147d78;
+    --pp-red: #df625c;
+    margin: 32px 0;
+    overflow: hidden;
+    border: 1px solid #d8e5e8;
+    border-radius: 16px;
+    background: #fff;
+    color: var(--pp-ink);
+    box-shadow: 0 16px 44px rgba(32, 70, 77, 0.07);
+    font: 400 14px/1.55 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    text-align: left;
+  }
+  .pp-widget, .pp-widget * { box-sizing: border-box; }
+  .pp-widget .pp-header { padding: 24px 26px 18px; }
+  .pp-widget .pp-eyebrow {
+    margin-bottom: 7px;
+    color: var(--pp-teal);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .pp-widget .pp-title {
+    margin: 0 0 8px;
+    color: var(--pp-ink);
+    font: 600 23px/1.25 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    letter-spacing: -0.025em;
+    text-transform: none;
+  }
+  .pp-widget p { margin: 0; text-align: left; }
+  .pp-widget .pp-intro { max-width: 650px; color: var(--pp-muted); font-size: 13px; }
+  .pp-widget .pp-interactive { display: none; }
+  .pp-widget.pp-ready .pp-interactive { display: block; }
+  .pp-widget.pp-ready .pp-fallback { display: none; }
+  .pp-widget .pp-fallback { padding: 0 26px 24px; color: var(--pp-muted); }
+  .pp-widget [hidden] { display: none !important; }
+  .pp-widget .pp-guide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 18px;
+    padding: 17px 24px;
+    border-top: 1px solid #e6eef0;
+    background: #f7faf9;
+  }
+  .pp-widget .pp-step-count { display: block; margin-bottom: 4px; color: var(--pp-teal); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .pp-widget .pp-step-title { display: block; color: var(--pp-ink); font-size: 15px; font-weight: 600; }
+  .pp-widget .pp-step-hint { margin-top: 5px; max-width: 670px; color: #49626d; font-size: 12px; }
+  .pp-widget .pp-step-nav { display: flex; gap: 7px; }
+  .pp-widget .pp-attention { outline: 2px solid #d5a35e; outline-offset: 4px; border-radius: 6px; }
+  .pp-widget .pp-allocation li.pp-attention { outline-offset: 0; border-color: #d5a35e; background: #fff7e8; }
+  .pp-widget .pp-scene {
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid #e6eef0;
+    border-bottom: 1px solid #e6eef0;
+    background: radial-gradient(ellipse at 50% 35%, #fff 0%, #f3f8f8 75%);
+  }
+  .pp-widget .pp-scene-header {
+    position: absolute;
+    inset: 16px 22px auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+    font-size: 11px;
+  }
+  .pp-widget .pp-mode {
+    padding: 4px 10px;
+    border: 1px solid #d8e7e7;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--pp-teal);
+    font-weight: 600;
+  }
+  .pp-widget .pp-legend { display: flex; align-items: center; gap: 7px; color: var(--pp-muted); }
+  .pp-widget .pp-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pp-red); }
+  .pp-widget canvas {
+    display: block;
+    width: 100%;
+    height: clamp(330px, 49vw, 490px);
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  .pp-widget canvas:active { cursor: grabbing; }
+  .pp-widget .pp-view-hint {
+    padding: 0 18px 13px;
+    color: var(--pp-muted);
+    font-size: 11px;
+    text-align: center;
+  }
+  .pp-widget .pp-body { padding: 20px 24px 24px; }
+  .pp-widget .pp-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+  .pp-widget button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: auto;
+    min-height: 42px;
+    margin: 0;
+    padding: 10px 15px;
+    border: 1px solid #cbdcde;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: none;
+    color: var(--pp-ink) !important;
+    font: 600 12px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: normal;
+    cursor: pointer;
+    transition: background-color 120ms, border-color 120ms;
+  }
+  .pp-widget button:hover { border-color: var(--pp-teal); background: #eff8f6; box-shadow: none; }
+  .pp-widget button:disabled { opacity: 0.4; cursor: default; }
+  .pp-widget button.pp-primary { background: var(--pp-teal); border-color: var(--pp-teal); color: #fff !important; }
+  .pp-widget button.pp-primary:hover { background: #106762; }
+  .pp-widget button[aria-pressed="true"]:not(.pp-pause) { border-color: var(--pp-teal); background: #e7f4f0; }
+  .pp-widget .pp-pause { margin-left: auto; min-width: 84px; }
+  .pp-widget :is(button, input, canvas, summary):focus-visible { outline: 3px solid #4aa9a2; outline-offset: 3px; }
+  .pp-widget .pp-budget {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(130px, 1fr);
+    align-items: center;
+    gap: 18px;
+    margin: 18px 0;
+    padding: 14px 0;
+    border-top: 1px solid #e6eef0;
+    border-bottom: 1px solid #e6eef0;
+  }
+  .pp-widget .pp-budget label {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin: 0;
+    color: var(--pp-muted);
+    font: 400 12px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .pp-widget .pp-budget output { color: var(--pp-ink); font-weight: 600; }
+  .pp-widget input[type="range"] { display: block; width: 100%; min-width: 0; margin: 0; accent-color: var(--pp-teal); }
+  .pp-widget .pp-ledger-label { margin: 18px 0 9px; color: var(--pp-muted); font-size: 11px; }
+  .pp-widget .pp-allocation {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pp-widget .pp-allocation li {
+    margin: 0;
+    padding: 9px 3px;
+    border: 1px solid #e3eaed;
+    border-radius: 7px;
+    background: #f7f9fa;
+    text-align: center;
+  }
+  .pp-widget .pp-allocation li.pp-active { border-color: #cee3df; background: #eff7f4; }
+  .pp-widget .pp-allocation span { display: block; color: var(--pp-muted); font-size: 10px; }
+  .pp-widget .pp-allocation strong { display: block; margin-top: 2px; color: #84959d; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .pp-widget .pp-allocation .pp-active strong { color: var(--pp-teal); }
+  .pp-widget .pp-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 19px 0; }
+  .pp-widget .pp-metrics span { display: block; color: var(--pp-muted); font-size: 10px; }
+  .pp-widget .pp-metrics strong { display: block; margin-top: 3px; color: var(--pp-ink); font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .pp-widget .pp-note { padding: 13px 15px; border-left: 3px solid #8dbfb6; border-radius: 0 7px 7px 0; background: #f2f8f6; color: #46645f; font-size: 12px; }
+  .pp-widget .pp-note strong { color: #31564f; }
+  .pp-widget details { margin-top: 13px; color: var(--pp-muted); font-size: 11px; }
+  .pp-widget summary { width: fit-content; color: var(--pp-teal); cursor: pointer; }
+  .pp-widget details p { margin-top: 9px; }
+  .pp-widget .pp-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @media (max-width: 600px) {
+    .pp-widget .pp-header { padding: 20px 18px 16px; }
+    .pp-widget .pp-title { font-size: 21px; }
+    .pp-widget .pp-body { padding: 16px; }
+    .pp-widget .pp-guide { grid-template-columns: 1fr; gap: 13px; padding: 16px 18px; }
+    .pp-widget .pp-step-nav { justify-content: space-between; }
+    .pp-widget .pp-step-nav button { min-width: 100px; }
+    .pp-widget .pp-scene-header { inset: 12px 14px auto; font-size: 10px; }
+    .pp-widget .pp-toolbar { display: grid; grid-template-columns: 1fr 1fr; }
+    .pp-widget .pp-pause { grid-column: 1 / -1; width: 100%; margin-left: 0; }
+    .pp-widget .pp-budget { grid-template-columns: 1fr; gap: 10px; }
+    .pp-widget .pp-allocation { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pp-widget .pp-allocation li { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 9px; }
+    .pp-widget .pp-allocation strong { margin-top: 0; }
+    .pp-widget .pp-metrics { gap: 7px; }
+    .pp-widget .pp-metrics strong { font-size: clamp(12px, 3.8vw, 15px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pp-widget button { transition: none; }
+  }
+</style>
+
+<div id="planck-packets" class="pp-widget" role="group" aria-labelledby="pp-title">
+  <div class="pp-header">
+    <div class="pp-eyebrow">Planck’s energy ledger</div>
+    <h4 id="pp-title" class="pp-title">Same energy, different arrangements</h4>
+    <p class="pp-intro">Move the packets between nine oscillators and watch the microscopic assignment change while the total energy stays fixed.</p>
+  </div>
+  <p class="pp-fallback">Enable JavaScript to redistribute energy packets. In this example, nine packets are shared as (0, 3, 0, 0, 0, 3, 3, 0, 0): three oscillators move, and six remain at rest. The surrounding article explains the counting without the animation.</p>
+  <div class="pp-interactive">
+    <div class="pp-guide">
+      <div aria-live="polite" aria-atomic="true">
+        <span class="pp-step-count" data-pp-step-count>Step 1 of 4</span>
+        <strong class="pp-step-title" data-pp-step-title>Read the packet assignment</strong>
+        <p id="pp-step-hint" class="pp-step-hint" data-pp-step-hint>Look at oscillator #2: three red dots mean three energy packets.</p>
+      </div>
+      <div class="pp-step-nav" role="group" aria-label="Guided steps">
+        <button type="button" data-pp-prev aria-label="Previous guided step" disabled>← Back</button>
+        <button type="button" class="pp-primary" data-pp-next aria-label="Next guided step">Next →</button>
+      </div>
+    </div>
+    <div class="pp-scene">
+      <div class="pp-scene-header">
+        <span class="pp-mode" data-pp-mode>Three oscillators share the energy</span>
+        <span class="pp-legend" data-pp-legend><span class="pp-dot" aria-hidden="true"></span>One red dot = one packet ε</span>
+      </div>
+      <canvas tabindex="0" role="img" aria-label="Nine spring oscillators on a three-dimensional grid, with red energy packets stacked above their vertical guides." aria-describedby="pp-step-hint pp-view-help"></canvas>
+      <p id="pp-view-help" class="pp-view-hint">Drag sideways to turn the plane. Keyboard: ← / → to turn, Home to reset.</p>
+    </div>
+    <div class="pp-body">
+      <div class="pp-toolbar">
+        <button type="button" class="pp-primary" data-pp-random hidden><span aria-hidden="true">↻</span> Redistribute packets</button>
+        <button type="button" data-pp-equal aria-pressed="false" hidden>Equal energy + in sync</button>
+        <button type="button" class="pp-pause" data-pp-pause aria-pressed="false">Pause</button>
+      </div>
+      <div class="pp-budget" data-pp-budget-control hidden>
+        <label for="pp-budget">Total energy budget <output for="pp-budget" data-pp-budget-output>9 packets</output></label>
+        <input id="pp-budget" data-pp-budget type="range" min="9" max="27" step="9" value="9" aria-valuetext="9 energy packets">
+      </div>
+      <p class="pp-ledger-label">Current assignment · oscillator number → energy</p>
+      <ol class="pp-allocation" data-pp-allocation aria-label="Energy of each oscillator"></ol>
+      <div class="pp-metrics">
+        <div data-pp-total-metric><span>Total energy, conserved</span><strong data-pp-total>9 ε</strong></div>
+        <div><span>Oscillators moving</span><strong data-pp-active>3 / 9</strong></div>
+        <div><span>Possible assignments W</span><strong data-pp-count>24,310</strong></div>
+      </div>
+      <p class="pp-note" data-pp-note hidden><strong>Equal energy is not the same as equilibrium.</strong> The equal-energy button also aligns the phases so you can compare the motions. Classical equipartition predicts equal <em>average</em> energies—not identical instantaneous energies or synchronized oscillations.</p>
+      <details>
+        <summary>What exactly is being visualized?</summary>
+        <p>Every oscillator has the same frequency and spring constant. Its amplitude is proportional to the square root of its packet count: four packets give twice the amplitude of one. The small horizontal ticks mark its two turning points; the red dots record its total energy, which stays fixed as kinetic and potential energy trade places.</p>
+        <p>Redistribution samples the integer assignments uniformly using the stars-and-bars count W = C(P + 8, 8). It does not assign distinguishable packets independently. The budget comes in multiples of nine so an exactly equal integer assignment is always possible.</p>
+        <p>The moving springs are a classical visual analogy for Planck’s energy bookkeeping, not literal trajectories of quantum energy eigenstates. The comparison with classical equipartition concerns its mean-energy prediction; it does not assert that a finite quantum oscillator obeys equipartition at every temperature.</p>
+      </details>
+      <p class="pp-sr-only" role="status" aria-live="polite" aria-atomic="true" data-pp-status></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById("planck-packets");
+  if (!root) return;
+  const canvas = root.querySelector("canvas");
+  const context = canvas.getContext("2d");
+  if (!context) return;
+
+  const count = 9;
+  const tau = 2 * Math.PI;
+  const frequency = 0.65;
+  const defaultYaw = 0.55;
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const budgetInput = root.querySelector("[data-pp-budget]");
+  const pauseButton = root.querySelector("[data-pp-pause]");
+  const equalButton = root.querySelector("[data-pp-equal]");
+  const randomButton = root.querySelector("[data-pp-random]");
+  const previousButton = root.querySelector("[data-pp-prev]");
+  const nextButton = root.querySelector("[data-pp-next]");
+  const budgetControl = root.querySelector("[data-pp-budget-control]");
+  const initialPackets = [0, 3, 0, 0, 0, 3, 3, 0, 0];
+  const comparisonPackets = [1, 4, 0, 1, 0, 2, 1, 0, 0];
+  const initialPhases = Array.from({ length: count }, () => Math.random() * tau);
+  const steps = [
+    {
+      title: "Read the packet assignment",
+      hint: "Start with oscillator #2: its three red dots match the highlighted 3 ε entry below. It moves; oscillators with no packets stay still. The dots count total energy, not the oscillator’s position."
+    },
+    {
+      title: "Change the assignment, not the total",
+      hint: "Click Redistribute packets. Watch which oscillators move and how far, but keep an eye on the highlighted total: all nine packets are still there. A different assignment is a different microscopic state."
+    },
+    {
+      title: "More energy means larger motion—not faster motion",
+      hint: "Compare highlighted oscillators #1 and #2: four times the energy gives twice the amplitude, but the same period. Move the budget slider and watch their turning-point markers spread apart. Their phases are aligned here to make the comparison easier."
+    },
+    {
+      title: "Separate equal energy from synchronization",
+      hint: "Compare Equal energy + in sync with Redistribute packets. Equal energies give equal amplitudes; the matching phases are something we set by hand. Classical equipartition concerns average energies, not synchronized motion."
+    }
+  ];
+  let step = 0;
+  let packets = [...initialPackets];
+  let phases = [...initialPhases];
+  let budget = 9;
+  let mode = "example";
+  let paused = motionPreference.matches;
+  let visible = false;
+  let frame = null;
+  let previousTime = null;
+  let time = 0;
+  let yaw = defaultYaw;
+  let drag = null;
+  let width = 900;
+  let height = 490;
+  let scale = 1;
+
+  const positions = Array.from({ length: count }, (_, index) => ({
+    x: (index % 3 - 1) * 144,
+    y: (Math.floor(index / 3) - 1) * 144,
+    index
+  }));
+  const ledger = root.querySelector("[data-pp-allocation]");
+  const cells = positions.map(({ index }) => {
+    const cell = document.createElement("li");
+    const label = document.createElement("span");
+    const energy = document.createElement("strong");
+    label.textContent = `#${index + 1}`;
+    cell.append(label, energy);
+    ledger.append(cell);
+    return { cell, energy };
+  });
+
+  // Choose N-1 bar positions uniformly. Independent packet-to-oscillator
+  // draws would instead give a multinomial distribution over assignments.
+  function sampleAssignment(total, oscillators, random = Math.random) {
+    const slots = Array.from({ length: total + oscillators - 1 }, (_, index) => index);
+    for (let index = 0; index < oscillators - 1; index += 1) {
+      const chosen = index + Math.floor(random() * (slots.length - index));
+      [slots[index], slots[chosen]] = [slots[chosen], slots[index]];
+    }
+    const bars = slots.slice(0, oscillators - 1).sort((a, b) => a - b);
+    const boundaries = [-1, ...bars, slots.length];
+    return boundaries.slice(1).map((right, index) => right - boundaries[index] - 1);
+  }
+
+  function combinations(n, k) {
+    let result = 1;
+    for (let index = 1; index <= k; index += 1) result *= (n - k + index) / index;
+    return Math.round(result);
+  }
+
+  function updateReadout(announce = true) {
+    const active = packets.filter(value => value > 0).length;
+    const modeLabel = mode === "equal" ? "Equal energies · phases aligned"
+      : mode === "comparison" ? "Compare #1 and #2 · phases aligned"
+      : mode === "random" ? "A random energy assignment" : "Three oscillators share the energy";
+    root.querySelector("[data-pp-mode]").textContent = modeLabel;
+    root.querySelector("[data-pp-budget-output]").textContent = `${budget} packets`;
+    budgetInput.value = String(budget);
+    budgetInput.setAttribute("aria-valuetext", `${budget} energy packets`);
+    root.querySelector("[data-pp-total]").textContent = `${budget} ε`;
+    root.querySelector("[data-pp-active]").textContent = `${active} / ${count}`;
+    root.querySelector("[data-pp-count]").textContent = combinations(budget + count - 1, count - 1).toLocaleString("en-US");
+    equalButton.setAttribute("aria-pressed", String(mode === "equal"));
+    pauseButton.setAttribute("aria-pressed", String(paused));
+    pauseButton.textContent = paused ? "Play" : "Pause";
+    cells.forEach(({ cell, energy }, index) => {
+      energy.textContent = `${packets[index]} ε`;
+      cell.classList.toggle("pp-active", packets[index] > 0);
+      cell.classList.toggle("pp-attention", (step === 0 && index === 1) || (step === 2 && index < 2));
+      cell.setAttribute("aria-label", `Oscillator ${index + 1}: ${packets[index]} energy packets`);
+    });
+    canvas.setAttribute("aria-label", `${modeLabel}. ${budget} energy packets shared by nine spring oscillators; ${active} are moving. Their energies are listed below the figure.`);
+    if (announce) {
+      root.querySelector("[data-pp-status]").textContent = `${modeLabel}. Assignment: ${packets.join(", ")}. Total ${budget} packets; ${active} of nine oscillators have nonzero energy. Motion ${paused ? "paused" : "playing"}.`;
+    }
+  }
+
+  function project(x, y, z = 0) {
+    const horizontal = x * Math.cos(yaw) - y * Math.sin(yaw);
+    const depth = x * Math.sin(yaw) + y * Math.cos(yaw);
+    return {
+      x: width / 2 + horizontal * scale,
+      y: (height + 50) / 2 + 84 * scale + (depth * 0.48 - z) * scale,
+      depth
+    };
+  }
+
+  function line(x1, y1, x2, y2, color, lineWidth = 1, dash = []) {
+    context.beginPath();
+    context.strokeStyle = color;
+    context.lineWidth = lineWidth;
+    context.setLineDash(dash);
+    context.moveTo(x1, y1);
+    context.lineTo(x2, y2);
+    context.stroke();
+    context.setLineDash([]);
+  }
+
+  function polygon(points, fill, stroke) {
+    context.beginPath();
+    points.forEach((point, index) => {
+      if (index === 0) context.moveTo(point.x, point.y);
+      else context.lineTo(point.x, point.y);
+    });
+    context.closePath();
+    context.fillStyle = fill;
+    context.fill();
+    if (stroke) { context.strokeStyle = stroke; context.lineWidth = 1; context.stroke(); }
+  }
+
+  function circle(x, y, radius, fill) {
+    context.beginPath();
+    context.arc(x, y, radius, 0, tau);
+    context.fillStyle = fill;
+    context.fill();
+  }
+
+  function drawOscillator({ x, y, index }) {
+    const amount = packets[index];
+    // E = (spring constant) A^2 / 2: packet count changes amplitude,
+    // never the common frequency. z=70 is the spring's equilibrium position.
+    const amplitude = 12 * Math.sqrt(amount);
+    const displacement = amplitude * Math.sin(tau * frequency * time + phases[index]);
+    const anchor = project(x, y);
+    const equilibrium = project(x, y, 70);
+    const mass = project(x, y, 70 + displacement);
+    const low = project(x, y, 70 - amplitude);
+    const high = project(x, y, 70 + amplitude);
+    const cap = project(x, y, 146);
+    const dotScale = Math.max(0.75, scale);
+    const dotGap = 7.6 * dotScale;
+    const railTop = cap.y - Math.max(0, Math.min(amount, 9) - 1) * dotGap;
+
+    context.beginPath();
+    context.ellipse(anchor.x, anchor.y + 2, 15 * scale, 5 * scale, 0, 0, tau);
+    context.fillStyle = amount ? "rgba(20,125,120,0.12)" : "rgba(75,101,113,0.06)";
+    context.fill();
+    line(anchor.x, anchor.y, cap.x, railTop, "#c2d2d7", 1, [2, 4]);
+    line(equilibrium.x - 6 * scale, equilibrium.y, equilibrium.x + 6 * scale, equilibrium.y, "#b3c8cc");
+    if (amount) {
+      const emphasizeRange = step === 2 && index < 2;
+      line(low.x, low.y, high.x, high.y, emphasizeRange ? "rgba(201,145,58,0.24)" : "rgba(20,125,120,0.16)", Math.max(7, 12 * scale));
+      [low, high].forEach(point => line(point.x - 7 * scale, point.y, point.x + 7 * scale, point.y, emphasizeRange ? "#ac742b" : "#4d9d91", emphasizeRange ? 2.5 : 1.4));
+    }
+
+    const springBottom = project(x, y, 5);
+    const springTop = project(x, y, 70 + displacement - 7);
+    context.beginPath();
+    for (let step = 0; step <= 96; step += 1) {
+      const fraction = step / 96;
+      const taper = Math.sin(Math.PI * fraction) ** 0.3;
+      const springX = anchor.x + Math.sin(fraction * tau * 6) * 5 * scale * taper;
+      const springY = springBottom.y + fraction * (springTop.y - springBottom.y);
+      if (step === 0) context.moveTo(springX, springY);
+      else context.lineTo(springX, springY);
+    }
+    context.strokeStyle = amount ? "#438f88" : "#b8c8ce";
+    context.lineWidth = Math.max(1, 1.5 * scale);
+    context.stroke();
+    circle(anchor.x, anchor.y, Math.max(2, 3 * scale), "#93b4b5");
+    circle(mass.x, mass.y, Math.max(4, 6.5 * scale), amount ? "#147d78" : "#b0c1c8");
+    circle(mass.x - 1.5 * scale, mass.y - 2 * scale, Math.max(1, 1.8 * scale), amount ? "#a4d8c9" : "#e4ecee");
+
+    const columns = Math.ceil(amount / 9);
+    for (let packet = 0; packet < amount; packet += 1) {
+      const dotX = cap.x + (Math.floor(packet / 9) - (columns - 1) / 2) * dotGap;
+      const dotY = cap.y - (packet % 9) * dotGap;
+      if (step === 0 && index === 1) circle(dotX, dotY, 5.2 * dotScale, "rgba(223,98,92,0.18)");
+      circle(dotX, dotY + dotScale, 3.2 * dotScale, "rgba(164,57,54,0.15)");
+      circle(dotX, dotY, 2.9 * dotScale, "#df625c");
+      circle(dotX - 0.8 * dotScale, dotY - dotScale, dotScale, "#ffd0b9");
+    }
+    if (!amount) {
+      context.beginPath();
+      context.arc(cap.x, cap.y, 3 * dotScale, 0, tau);
+      context.strokeStyle = "#c5d3d8";
+      context.lineWidth = 1;
+      context.stroke();
+    }
+    context.font = "500 10px 'Helvetica Neue', Arial, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "top";
+    context.fillStyle = "#607983";
+    context.fillText(String(index + 1).padStart(2, "0"), anchor.x, anchor.y + Math.max(7, 10 * scale));
+  }
+
+  function draw() {
+    context.clearRect(0, 0, width, height);
+    const corners = [[-205, -205], [205, -205], [205, 205], [-205, 205]];
+    polygon(corners.map(([x, y]) => project(x, y, -9)), "#e3edef", "#ccdfe1");
+    const gradient = context.createLinearGradient(0, height * 0.35, 0, height);
+    gradient.addColorStop(0, "#f8fbfb");
+    gradient.addColorStop(1, "#eaf3f1");
+    polygon(corners.map(([x, y]) => project(x, y)), gradient, "#c8dcdb");
+    for (let coordinate = -180; coordinate <= 180; coordinate += 36) {
+      const a = project(coordinate, -205);
+      const b = project(coordinate, 205);
+      const c = project(-205, coordinate);
+      const d = project(205, coordinate);
+      line(a.x, a.y, b.x, b.y, "rgba(137,176,174,0.19)");
+      line(c.x, c.y, d.x, d.y, "rgba(137,176,174,0.19)");
+    }
+    // Paint back to front, including after the user rotates the plane.
+    [...positions].sort((a, b) => project(a.x, a.y).depth - project(b.x, b.y).depth).forEach(drawOscillator);
+  }
+
+  function fit() {
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    if (!width || !height) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    scale = Math.min((width - 32) / 600, (height - 80) / 430);
+    draw();
+  }
+
+  function tick(now) {
+    frame = null;
+    if (paused || !visible || document.hidden) { previousTime = null; return; }
+    if (previousTime !== null) time += Math.min((now - previousTime) / 1000, 0.05);
+    previousTime = now;
+    draw();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function schedule() {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    previousTime = null;
+    if (!paused && visible && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+
+  function redistribute() {
+    packets = sampleAssignment(budget, count);
+    phases = phases.map(() => Math.random() * tau);
+    mode = "random";
+    updateReadout();
+    draw();
+  }
+
+  function setStep(nextStep) {
+    step = Math.max(0, Math.min(steps.length - 1, nextStep));
+    time = 0;
+    if (step === 0) {
+      budget = 9;
+      packets = [...initialPackets];
+      phases = [...initialPhases];
+      mode = "example";
+    } else if (step === 1) {
+      budget = 9;
+      packets = sampleAssignment(budget, count);
+      phases = phases.map(() => Math.random() * tau);
+      mode = "random";
+    } else if (step === 2) {
+      // Hold the assignment ratios and phases fixed: the reader should see
+      // only the effect of energy on amplitude, not a new random allocation.
+      packets = comparisonPackets.map(value => value * budget / count);
+      phases = Array(count).fill(0);
+      mode = "comparison";
+    } else {
+      packets = Array(count).fill(budget / count);
+      phases = Array(count).fill(0);
+      mode = "equal";
+    }
+
+    root.querySelector("[data-pp-step-count]").textContent = `Step ${step + 1} of ${steps.length}`;
+    root.querySelector("[data-pp-step-title]").textContent = steps[step].title;
+    root.querySelector("[data-pp-step-hint]").textContent = steps[step].hint;
+    previousButton.disabled = step === 0;
+    nextButton.disabled = step === steps.length - 1;
+    randomButton.hidden = step !== 1 && step !== 3;
+    equalButton.hidden = step !== 3;
+    budgetControl.hidden = step < 2;
+    root.querySelector("[data-pp-note]").hidden = step !== 3;
+    root.querySelector("[data-pp-legend]").classList.toggle("pp-attention", step === 0);
+    root.querySelector("[data-pp-total-metric]").classList.toggle("pp-attention", step === 1);
+    budgetControl.classList.toggle("pp-attention", step === 2);
+    root.querySelector("[data-pp-note]").classList.toggle("pp-attention", step === 3);
+    updateReadout(false);
+    draw();
+  }
+
+  previousButton.addEventListener("click", () => setStep(step - 1));
+  nextButton.addEventListener("click", () => setStep(step + 1));
+  randomButton.addEventListener("click", () => {
+    if (step === 1 || step === 3) redistribute();
+  });
+  equalButton.addEventListener("click", () => {
+    if (step !== 3) return;
+    packets = Array(count).fill(budget / count);
+    phases = Array(count).fill(0);
+    mode = "equal";
+    time = 0;
+    updateReadout();
+    draw();
+  });
+  pauseButton.addEventListener("click", () => {
+    paused = !paused;
+    updateReadout();
+    schedule();
+  });
+  budgetInput.addEventListener("input", () => {
+    if (step < 2) return;
+    budget = Number(budgetInput.value);
+    if (mode === "comparison") {
+      packets = comparisonPackets.map(value => value * budget / count);
+      updateReadout();
+      draw();
+    } else if (mode === "equal") {
+      packets = Array(count).fill(budget / count);
+      updateReadout();
+      draw();
+    } else redistribute();
+  });
+
+  canvas.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    drag = { id: event.pointerId, x: event.clientX, yaw };
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (!drag || drag.id !== event.pointerId) return;
+    yaw = drag.yaw + (event.clientX - drag.x) * 0.008;
+    draw();
+  });
+  const endDrag = () => { drag = null; };
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("lostpointercapture", endDrag);
+  canvas.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight", "Home"].includes(event.key)) return;
+    event.preventDefault();
+    yaw = event.key === "Home" ? defaultYaw : yaw + (event.key === "ArrowLeft" ? -0.12 : 0.12);
+    draw();
+  });
+
+  motionPreference.addEventListener("change", event => {
+    if (event.matches) {
+      paused = true;
+      updateReadout();
+      schedule();
+    }
+  });
+  document.addEventListener("visibilitychange", schedule);
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(entries => {
+      visible = entries[0].isIntersecting;
+      schedule();
+    }).observe(canvas);
+  } else visible = true;
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(canvas);
+  else window.addEventListener("resize", fit);
+
+  root.classList.add("pp-ready");
+  fit();
+  setStep(0);
+  schedule();
+})();
+</script>
+
+{% elsif include.widget == "hot-wall" or include.widget == "hot-box" %}
+<style>
+  .wall-widget {
+    margin: 30px 0;
+    padding: 14px;
+    color: #243340;
+    background: #fff;
+    border: 1px solid #dce5e9;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(36, 51, 64, 0.06);
+    font: 400 14px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .wall-widget canvas { display: block; width: 100%; height: 340px; background: #0b1220; border-radius: 8px; }
+  #hot-box-widget canvas { height: 460px; }
+  .wall-widget input { display: block; width: 100%; margin: 16px 0 10px; accent-color: #d9622b; }
+  .wall-widget output { display: block; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .wall-widget p { margin: 4px 0 0; color: #647783; font-size: 13px; }
+  .wall-widget button {
+    display: inline-block;
+    height: auto;
+    margin: 14px 8px 14px 0;
+    padding: 8px 14px;
+    color: #243340 !important;
+    background: #fff;
+    border: 1px solid #dce5e9;
+    border-radius: 6px;
+    box-shadow: none;
+    font: 600 12px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    letter-spacing: 0;
+    text-transform: none;
+    cursor: pointer;
+  }
+</style>
+
+<div id="{{ include.widget }}-widget" class="wall-widget">
+  <canvas role="img" aria-label="Electric charges in a heated wall shake and send waves into the box."></canvas>
+  <input type="range" min="300" max="6000" step="50" value="1500" autocomplete="off" aria-label="Wall temperature in kelvin">
+  <output aria-live="polite"></output>
+  <p data-story></p>
+  {% if include.widget == "hot-box" %}
+  <button type="button">Send the wave again</button>
+  <button type="button" data-faster aria-pressed="false">Faster</button>
+  <p data-progress></p>
+  <p><strong>Watch the wall on the right.</strong> The wave shakes the electrons in its surface first, and they pass the energy on to the two layers behind them. A cold wall keeps much of what arrives, so only a weak wave comes back and the sum of the two still travels. As the wall warms up, it gives back as much as it gets.</p>
+  <p>The bold line is the sum of the wave going out (from the left) and the one coming back. In equilibrium it stops traveling and becomes a <strong>standing wave</strong>. The dots mark the points that always stay at zero, and only waves with a whole number of half-wavelengths between the walls manage that at both ends.</p>
+  {% else %}
+  <p><strong>The circled atom is the one from above,</strong> now sitting in the surface. Atoms inside the wall radiate too (the short rings), but their neighbors soak that up almost at once, so only the surface gets its waves out into the box.</p>
+  <p>Dashed waves are infrared, invisible to your eye. Heating never changes how fast an oscillator swings, only how far. Swings are exaggerated and time is slowed down enormously.</p>
+  {% endif %}
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById("{{ include.widget }}-widget");
+  const canvas = root.querySelector("canvas");
+  const ctx = canvas.getContext("2d");
+  const slider = root.querySelector("input");
+  const button = root.querySelector("button");   // sends the wave again; only hot-box has it, along with a second wall
+  const faster = root.querySelector("[data-faster]");
+  let speed = 1;             // 2 while "Faster" is pressed
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const WALL = 92;           // px, thickness of a wall
+  const SURFACE = 70;        // px from the edge of the picture to the atoms in the surface of a wall
+  const INSIDE = [18, 44];   // px from the edge of the picture to the atoms behind them
+  const WAVE_SPEED = 90;     // px per second, the same for every wave
+  const STEP = 1 / 60;       // seconds between two entries of `swings`
+  const PASS_ON = 3;         // seconds for the energy to get going one layer deeper into the second wall
+  const WARM_UP = 10;        // seconds in which a layer covers most of the way to equilibrium
+  const MEMORY = 1500;       // entries in `swings`, enough for a wave to cross the box and come back
+
+  // The atoms in the surface, top to bottom. Their wavelengths (px) are squeezed together to fit the screen.
+  const oscillators = [
+    { name: "violet", thz: 690, wavelength: 38, color: "#9d86ff" },
+    { name: "green", thz: 560, wavelength: 50, color: "#3ddc84" },
+    { name: "red", thz: 430, wavelength: 66, color: "#ff5247" },
+    { name: "near infrared", thz: 120, wavelength: 105, color: "#ffab5c" },
+    { name: "infrared", thz: 30, wavelength: 160, color: "#d9873f" },
+    { name: "far infrared", thz: 8, wavelength: 230, color: "#b06a3c" }
+  ];
+  oscillators.forEach(oscillator => {
+    oscillator.swings = [];   // swings[n]: how far it swung n steps ago, so that a change of temperature travels with the wave
+    oscillator.inside = INSIDE.map(x => ({ x, pace: 5 + 4 * Math.random(), phase: Math.random() }));   // the atoms behind it
+  });
+
+  let temperature = slider.valueAsNumber;
+  let time = 1;              // seconds; with reduced motion the picture stays at this moment
+  const secondWall = Boolean(button);
+  let start = secondWall && !still ? time : -Infinity;   // when the waves set off from the first wall
+
+  // How excited a layer of the second wall is, from 0 to 1: layer 0 is its surface
+  const excitement = layer => {
+    const since = time - start - (canvas.clientWidth - 2 * SURFACE) / WAVE_SPEED - layer * PASS_ON;
+    return since > 0 ? 1 - Math.exp(-since / WARM_UP) : 0;
+  };
+
+  // The wall follows the slider smoothly. Its oscillators swing as far as Planck's mean energy
+  // lets them, in px, compressed so that small swings stay visible.
+  function step() {
+    temperature += 0.1 * (slider.valueAsNumber - temperature);
+    oscillators.forEach(({ thz, swings }) => {
+      const x = 47.99 * thz / temperature;   // h nu / k T
+      swings.unshift(17 * Math.pow(temperature / 6000 * x / Math.expm1(x), 0.3));
+      if (swings.length > MEMORY) swings.pop();
+    });
+  }
+  function settle() { for (let i = 0; i < MEMORY; i++) step(); }
+  settle();
+
+  // ---- drawing ----
+  // A charged ball marked with its sign (the same function as in hot-atom)
+  function drawCharge(ctx, x, y, r, sign) {
+    const [light, dark] = sign === "+" ? ["#ffd2c4", "#b8433f"] : ["#e6f6ff", "#2f86c9"];
+    const shade = ctx.createRadialGradient(x - r / 3, y - r / 3, r / 8, x, y, r);
+    shade.addColorStop(0, light);
+    shade.addColorStop(1, dark);
+    ctx.fillStyle = shade;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.fillStyle = "#0b1220";
+    ctx.fillRect(x - 0.55 * r, y - 0.125 * r, 1.1 * r, 0.25 * r);
+    if (sign === "+") ctx.fillRect(x - 0.125 * r, y - 0.55 * r, 0.25 * r, 1.1 * r);
+  }
+
+  // A nucleus, and its electron (dx, dy) away from it
+  function drawAtom(x, y, dx, dy) {
+    drawCharge(ctx, x, y, 7, "+");
+    drawCharge(ctx, x + dx, y + dy, 6, "-");
+  }
+
+  // An atom inside a hot wall shakes and radiates too, but the next atom soaks its rings up.
+  // share: how far it has got toward the temperature of the first wall
+  function drawInsideAtom({ x, pace, phase }, y, share = 1) {
+    const warmth = Math.sqrt(temperature / 6000);
+    const jiggle = (2 + 9 * warmth) * share;
+    const age = (0.8 * time + phase) % 1;
+    ctx.strokeStyle = `rgba(255, 171, 92, ${(1 - age) * (0.35 + 0.55 * warmth) * share})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(x, y, 7 + 17 * age, 0, 2 * Math.PI);
+    ctx.stroke();
+    drawAtom(x, y, jiggle * Math.sin(pace * time), jiggle * Math.cos(1.3 * pace * time));
+  }
+
+  // The first wall glows in the color of its temperature (a fit to blackbody colors, with nothing to see
+  // below 700 K) and spills light into the box. The second wall starts cold.
+  function drawWalls(width, height) {
+    const green = 99.47 * Math.log(temperature / 100) - 161.12;
+    const blue = 138.52 * Math.log(Math.max(1, temperature / 100 - 10)) - 305.04;
+    const brightness = Math.min(1, Math.max(0, (temperature - 700) / 1300));
+    const glow = alpha => `rgba(255, ${green}, ${blue}, ${alpha * brightness})`;
+    const spill = ctx.createLinearGradient(WALL, 0, WALL + 240, 0);
+    spill.addColorStop(0, glow(0.35));
+    spill.addColorStop(1, glow(0));
+    ctx.fillStyle = spill;
+    ctx.fillRect(WALL, 0, 240, height);
+
+    ctx.fillStyle = "#1a2334";
+    ctx.fillRect(0, 0, WALL, height);
+    ctx.fillStyle = glow(0.45);
+    ctx.fillRect(0, 0, WALL, height);
+    if (secondWall) {
+      ctx.fillStyle = "#232f46";
+      ctx.fillRect(width - WALL, 0, WALL, height);
+      ctx.fillStyle = glow(0.45 * excitement(2));
+      ctx.fillRect(width - WALL, 0, WALL, height);
+      const spillBack = ctx.createLinearGradient(width - WALL, 0, width - WALL - 240, 0);
+      spillBack.addColorStop(0, glow(0.35 * excitement(2)));
+      spillBack.addColorStop(1, glow(0));
+      ctx.fillStyle = spillBack;
+      ctx.fillRect(width - WALL - 240, 0, 240, height);
+    }
+  }
+
+  // An atom in the surface, the wave it sends into the box, and the wave that the second wall sends back
+  function drawRow({ name, thz, wavelength: drawn, color, swings }, y, width, rowHeight) {
+    const gap = width - 2 * SURFACE;               // px between the surface atoms of the two walls
+    // in the box, a whole number of half-wavelengths has to fit between the walls
+    const halves = Math.max(1, Math.round(2 * gap / drawn));
+    const wavelength = secondWall ? 2 * gap / halves : drawn;
+    const warm = secondWall ? excitement(INSIDE.length) : 0;   // how close the second wall is to equilibrium
+    const reached = WAVE_SPEED * (time - start);   // px that the front of the first wave has traveled
+    const grown = (d, length) => d < reached ? 1 - Math.exp((d - reached) / length) : 0;   // 0 at the front, 1 well behind it
+
+    // How far a wave is displaced d px into the box: as far as its electron was when that stretch of the wave set off.
+    // The electron in the second wall swings against the wave that hits it, so that the two waves cancel there.
+    const first = d => swings[Math.round(d / WAVE_SPEED / STEP)] * Math.sin(2 * Math.PI * (d - WAVE_SPEED * time) / wavelength) * grown(d, 27);
+    const second = d => -(0.3 + 0.7 * warm) * first(2 * gap - d) * grown(2 * gap - d, 135);   // a cold wall keeps much of the wave
+    const field = secondWall ? d => first(d) + second(d) : first;
+    const trace = (wave, from, to) => {
+      ctx.beginPath();
+      for (let d = from; d <= to; d += 2) ctx.lineTo(SURFACE + d, y + wave(d));
+    };
+
+    const awake = Math.min(1, swings[0] / 5);
+    ctx.save();
+    ctx.fillStyle = ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.45 + 0.55 * awake;
+    ctx.fillText(warm > 0.5 ? `${name}: ${halves} half-waves fit` : name, width - 10, y - rowHeight / 3);
+
+    // the field in the box, once as a wide faint glow and once as a bold line, dashed if it is infrared
+    ctx.globalCompositeOperation = "lighter";
+    ctx.setLineDash(thz < 400 ? [8, 5] : []);
+    trace(field, 0, Math.min(reached, secondWall ? gap : width - SURFACE));
+    ctx.globalAlpha = 0.18 * awake;
+    ctx.lineWidth = 8;
+    ctx.stroke();
+    ctx.globalAlpha = 0.2 + 0.75 * awake;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // where the two waves overlap, each of them as a thin line
+    if (secondWall) {
+      ctx.setLineDash([]);
+      const thin = 0.7 * awake * (1 - 0.7 * warm);   // the two parts fade as their sum settles
+      ctx.globalAlpha = thin;
+      ctx.lineWidth = 1;
+      [first, second].forEach(wave => {
+        trace(wave, Math.max(0, 2 * gap - reached), gap);
+        if (wave === second) {   // the returning wave glows like the first one did on its way over
+          ctx.globalAlpha = 0.18 * awake;
+          ctx.lineWidth = 8;
+          ctx.stroke();
+          ctx.globalAlpha = thin;
+          ctx.lineWidth = 1;
+        }
+        ctx.stroke();
+      });
+
+      // the standing wave: the outline it swings within, and the points that stay at zero
+      const outline = d => 2 * swings[0] * Math.abs(Math.sin(2 * Math.PI * d / wavelength));
+      ctx.setLineDash([2, 5]);
+      ctx.globalAlpha = 0.6 * warm * awake;
+      [1, -1].forEach(side => {
+        trace(d => side * outline(d), 0, gap);
+        ctx.stroke();
+      });
+      ctx.fillStyle = "#fff";
+      ctx.globalAlpha = warm * awake;
+      for (let m = 0; m <= halves; m++) {
+        ctx.beginPath();
+        ctx.arc(SURFACE + m * wavelength / 2, y, 2.5, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    drawAtom(SURFACE, y, 0, first(0));
+    if (secondWall) drawAtom(width - SURFACE, y, 0, second(gap));
+  }
+
+  function draw() {
+    const { clientWidth: width, clientHeight: height } = canvas;
+    const sharpness = Math.min(window.devicePixelRatio, 2);
+    canvas.width = Math.round(width * sharpness);   // setting the size also empties the canvas
+    canvas.height = Math.round(height * sharpness);
+    ctx.scale(sharpness, sharpness);
+    ctx.font = '12px "Helvetica Neue", Helvetica, Arial, sans-serif';
+    ctx.textAlign = "right";
+
+    drawWalls(width, height);
+    const rowHeight = height / oscillators.length;
+    const rowY = i => (i + 0.5) * rowHeight;
+    oscillators.forEach((oscillator, i) => {
+      drawRow(oscillator, rowY(i), width, rowHeight);
+      oscillator.inside.forEach(atom => drawInsideAtom(atom, rowY(i)));
+      // the second wall mirrors the first, and gets excited layer by layer from its surface inward
+      if (secondWall) oscillator.inside.forEach((atom, k) => {
+        const layer = INSIDE.length - k;   // INSIDE starts at the edge of the picture, the layer farthest from the surface
+        drawInsideAtom({ ...atom, x: width - atom.x }, rowY(i), excitement(layer));
+      });
+    });
+
+    if (!button) {   // hot-wall circles the atom that hot-atom shows up close
+      ctx.strokeStyle = "#ffab5c";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      ctx.arc(SURFACE, rowY(3), 18, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  // ---- controls ----
+  function describe() {
+    const T = slider.valueAsNumber;
+    root.querySelector("output").textContent = T === 300
+      ? "300 K, room temperature"
+      : `${T.toLocaleString("en-US")} K: radiating ${Math.round((T / 300) ** 4).toLocaleString("en-US")} times the power it did at room temperature`;
+    root.querySelector("[data-story]").textContent =
+      T < 800 ? "Only the slow oscillators move, and they send out infrared. To your eye the box is dark."
+      : T < 1200 ? "A red glow: the faint tail of the radiation has crept into what your eye can see."
+      : T < 2000 ? "An orange glow: almost all of the radiation is still infrared, and your eye only catches its faint tail."
+      : T < 4000 ? "Yellowish, then almost white: every wave grows, and faster oscillators start to wake up."
+      : "White hot: even the green and violet oscillators now swing.";
+  }
+  slider.addEventListener("input", () => {
+    describe();
+    if (still) settle();
+  });
+  describe();
+
+  button?.addEventListener("click", () => {
+    if (!still) start = time;
+  });
+  faster?.addEventListener("click", () => {
+    speed = 3 - speed;
+    faster.setAttribute("aria-pressed", speed === 2);
+    faster.textContent = speed === 2 ? "Normal speed" : "Faster";
+  });
+  const progress = root.querySelector("[data-progress]");
+
+  let frame = requestAnimationFrame(tick);   // one picture even before the widget is on screen, for example to print
+  let last = 0;
+  let owed = 0;              // seconds by which `swings` is behind
+  function tick(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    if (!still) {
+      time += speed * dt;
+      for (owed += speed * dt; owed > STEP / 4; owed -= STEP) step();   // the slack keeps the pace even on 60 and 120 Hz screens
+    }
+    draw();
+    if (progress) {
+      const share = Math.round(100 * excitement(INSIDE.length));
+      const text = share < 95 ? `Right wall: ${share}% of the way to equilibrium` : "Both walls are in equilibrium";
+      if (progress.textContent !== text) progress.textContent = text;
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  // Runs only while the widget is on screen
+  new IntersectionObserver(entries => {
+    cancelAnimationFrame(frame);
+    if (entries.at(-1).isIntersecting) frame = requestAnimationFrame(tick);
+  }).observe(root);
+})();
+</script>
+
+{% elsif include.widget == "standing-wave" %}
+<style>
+  #standing-wave-widget { margin: 30px 0; padding: 14px; color: #243340; background: #fff; border: 1px solid #dce5e9; border-radius: 12px; box-shadow: 0 12px 30px rgba(36, 51, 64, 0.06); font: 400 14px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  #standing-wave-widget .title { margin-bottom: 10px; font-size: 16px; font-weight: 700; }
+  #standing-wave-widget canvas { display: block; width: 100%; height: 492px; background: #0b1220; border-radius: 8px; }
+  #standing-wave-widget input { display: block; width: 100%; margin: 16px 0 10px; accent-color: #d9622b; }
+  #standing-wave-widget button { display: inline-block; height: auto; margin: 14px 8px 10px 0; padding: 8px 14px; color: #243340 !important; background: #fff; border: 1px solid #dce5e9; border-radius: 6px; box-shadow: none; font: 600 12px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0; text-transform: none; cursor: pointer; }
+  #standing-wave-widget p { margin: 4px 0 0; color: #647783; font-size: 13px; }
+</style>
+
+<div id="standing-wave-widget">
+  <div class="title">How to generate a standing wave</div>
+  <canvas role="img" aria-label="Three waves bouncing between two walls. Each row shows the wave running to the right and its reflection running to the left after 1, 5, 25, 50, 75 and 100 round trips. For the two waves that fit, both grow, settle at the same height and add up to a tall standing wave. For the one that does not fit, both stay small."></canvas>
+  <input type="range" min="2" max="3" step="0.1" value="2.5" autocomplete="off" aria-label="Number of half-waves between the walls for the wave in the middle">
+  <p><strong>Drag the slider to change the wave in the middle</strong> until it fits as well.</p>
+  <button type="button" data-restart>Start again</button>
+  <button type="button" data-pause>Pause</button>
+  <p>The ball goes up and down and sends a wave to the right (the bright line). The right wall reflects it to the left (the faint line), the left wall reflects it again, and so on. Each row shows these two waves after that many round trips. Both keep traveling all the time. Only their sum, the bold line at the bottom, becomes a standing wave.</p>
+  <p>If the wave fits, every reflection comes back in step with the ball, so both waves grow. The reflection is always half a trip behind and thus smaller at first, which is why the sum still travels. But the walls swallow a bit on every bounce, and both waves level off at almost the same height. That's the equilibrium: two equally tall waves running against each other, whose sum just swings up and down and stays at zero at the white dots. The wave in the middle comes back out of step, so its reflections cancel each other and it never grows.</p>
+  <p>This is a numerical simulation of the wave equation. "Aligned" compares them to what we'd get if every crest landed on a crest. After trip 5 we skip from one finished trip to the next.</p>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById("standing-wave-widget");
+  const canvas = root.querySelector("canvas");
+  const ctx = canvas.getContext("2d");
+  const slider = root.querySelector("input");
+  const pause = root.querySelector("[data-pause]");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const CELLS = 180;                // grid cells between the walls
+  const LAP = 2 * CELLS;            // steps of a round trip, as a wave moves one cell per step
+  const PACE = 120;                 // steps per second at normal speed
+  const LEFT = 0.8;                 // share of a wave that the left wall reflects; as the source it also swallows more
+  const RIGHT = 0.98;               // the same for the right wall
+  const KEPT = LEFT * RIGHT;        // share that is left after a round trip
+  const STOPS = [1, 5, 25, 50, 75, 100];   // after these round trips, the two waves stay on display
+  const END = STOPS.at(-1) * LAP;   // steps after which no further trips arrive, and the wave just keeps swinging
+  const TALLEST = 1 / (1 - KEPT);   // height of a fitting wave in equilibrium, if the source sends waves of height 1
+
+  // halves: how many half-wavelengths there are between the walls
+  const waves = [
+    { halves: 2, color: "#ffab5c" },
+    { halves: slider.valueAsNumber, color: "#7fb2ff" },
+    { halves: 3, color: "#3ddc84" }
+  ];
+  const turn = wave => Math.PI * wave.halves / CELLS;   // rad by which the source swings on per step
+  const FOLLOWED = 5 * LAP;         // steps up to which we follow every wave on its way; then the picture jumps from trip to trip
+  const speed = () => steps < FOLLOWED ? 1 : Math.min(12, 3 * steps / FOLLOWED);
+
+  // The picture shows the box after `steps` steps, but the swinging only as far as it gets in `slow` steps at normal
+  // speed. Otherwise it would turn into a flicker once we skip ahead.
+  let steps, slow, paused;
+  let owed;                 // steps by which the simulation is behind
+
+  // ---- simulation ----
+  // Every wave is simulated twice, once with a sine and once with a cosine as its source.
+  // Mixing the two gives the field for any phase of the source, and their hypotenuse the height of a wave.
+  function restart() {
+    steps = slow = owed = 0;
+    waves.forEach(wave => {
+      wave.fields = [0, Math.PI / 2].map(phase => ({
+        source: n => n > 0 ? Math.sin(turn(wave) * n + phase) : 0,
+        now: new Float64Array(CELLS + 1),      // the field at every grid point
+        before: new Float64Array(CELLS + 1),   // the same one step earlier
+        leaving: new Array(LAP + 1).fill(0)    // leaving[n]: the wave that left the left wall n steps ago
+      }));
+      wave.kept = [];                          // the picture after every stop
+    });
+  }
+
+  // One step of the wave equation in finite differences (leapfrog). In general,
+  //   next[i] = 2 now[i] - before[i] + C^2 (now[i-1] - 2 now[i] + now[i+1]),
+  // and with the Courant number C = 1 (one cell per step) the grid adds no error of its own.
+  function step(field) {
+    const { source, now, before, leaving } = field;
+    for (let i = 1; i < CELLS; i++) before[i] = now[i - 1] + now[i + 1] - before[i];
+    // the walls flip what arrives and send a share of it back, and the left one adds the source
+    before[0] = LEFT * before[0] + (1 - LEFT) * now[1] + source(steps) - source(steps - 2);
+    before[CELLS] = RIGHT * before[CELLS] + (1 - RIGHT) * now[CELLS - 1];
+    [field.now, field.before] = [before, now];
+    // what leaves the left wall is the source and the reflection of everything that has returned
+    leaving.pop();
+    leaving.unshift(source(steps) + LEFT * (source(steps) - before[0]) / (1 - LEFT));
+  }
+  function simulate(count) {
+    for (; count > 0; count--) {
+      steps++;
+      waves.forEach(wave => wave.fields.forEach(step));
+      if (STOPS.includes(steps / LAP)) waves.forEach(wave => wave.kept.push(snapshot(wave)));
+    }
+  }
+  // The waves running right and left and their sum at every grid point, each for both sources
+  function snapshot({ fields }) {
+    const both = value => Array.from(fields[0].now, (_, cell) => fields.map(field => value(field, cell)));
+    return {
+      taken: steps,
+      right: both(({ leaving }, cell) => leaving[cell]),
+      left: both(({ leaving }, cell) => -RIGHT * leaving[LAP - cell]),
+      sum: both(({ now }, cell) => now[cell])
+    };
+  }
+  const tripsSoFar = () => Math.ceil(steps / LAP);
+  const pile = trips => (1 - KEPT ** trips) / (1 - KEPT);   // height of that many round trips in step, if the first has height 1
+
+  // Height of the wave that leaves the left wall, compared to `pile`
+  const alignment = ({ fields }) => steps ? Math.hypot(...fields.map(({ leaving }) => leaving[0])) / pile(tripsSoFar()) : 1;
+
+  // ---- drawing ----
+  function line(color, width, alpha, points) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    points.forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  function ball(x, y, r, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+
+  function draw() {
+    const { clientWidth: width, clientHeight: height } = canvas;
+    const sharpness = Math.min(window.devicePixelRatio, 2);
+    canvas.width = Math.round(width * sharpness);   // setting the size also empties the canvas
+    canvas.height = Math.round(height * sharpness);
+    ctx.scale(sharpness, sharpness);
+    ctx.lineCap = ctx.lineJoin = "round";
+    const small = width < 500;
+    ctx.font = `${small ? 11 : 12}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+
+    // one column per wave: its round trips from top to bottom, then their sum, then the meter
+    const margin = small ? 6 : 12;
+    const gutter = small ? 48 : 68;
+    const column = (width - gutter) / waves.length;
+    const length = column - (small ? 22 : 36);      // px between the walls
+    const wall = small ? 4 : 6;
+    const top = 50, lane = 44;
+    const laneY = i => top + (i + 0.5) * lane;
+    const line0 = top + STOPS.length * lane + 4;    // the line above the sum
+    const sumY = line0 + 46;
+    const unit = 20 / TALLEST;                      // px, height of the wave that the source sends
+
+    const trips = tripsSoFar();
+    const active = Math.max(0, STOPS.findIndex(stop => trips <= stop));   // the row that is still changing
+    ctx.fillStyle = "#fff";
+    STOPS.forEach((stop, i) => {
+      ctx.globalAlpha = i > active ? 0.2 : i === active && steps < END ? 1 : 0.55;
+      ctx.fillText(`trip ${i === active ? trips : stop}`, margin, laneY(i) + 4);
+    });
+    ctx.globalAlpha = 0.55;
+    ctx.fillText("sum of", margin, sumY - 4);
+    ctx.fillText("both", margin, sumY + 12);
+    ctx.globalAlpha = 1;
+
+    waves.forEach((wave, i) => {
+      const { halves, color, kept } = wave;
+      const fits = Number.isInteger(halves);
+      const left = gutter + i * column + wall;
+      const x = cell => left + cell / CELLS * length;
+
+      ctx.fillStyle = color;
+      ctx.fillText(`${halves} half-waves`, left, 22, column - wall);
+      ctx.fillText(fits ? "fit" : "don't fit", left, 38);
+      ctx.fillStyle = "#33415c";
+      ctx.fillRect(left - wall, top - 4, wall, sumY + 44 - top + 4);
+      ctx.fillRect(left + length, top - 4, wall, sumY + 44 - top + 4);
+
+      // one row per stop with the wave running right and its reflection running left, and below them the sum of the two
+      const current = snapshot(wave);
+      const wavy = (y, points, taken) => {
+        const lag = turn(wave) * (taken - slow);
+        return points.map(([sine, cosine], cell) => [x(cell), y - unit * (sine * Math.cos(lag) - cosine * Math.sin(lag))]);
+      };
+      const rows = kept.length > active ? kept : [...kept, current];
+      rows.forEach(({ taken, right, left: reflected }, i) => {
+        const front = taken - CELLS;                // cells that the first reflection has come back
+        const bright = wavy(laneY(i), right, taken);
+        line(color, 1.5, 0.45, wavy(laneY(i), reflected, taken).slice(Math.max(1, CELLS - front)));
+        line(color, 1.5, 1, bright.slice(0, taken + 1));
+        ball(left - wall / 2, bright[0][1], small ? 4 : 6, "#fff");
+      });
+      line("#fff", 1, 0.2, [[left, line0], [left + length, line0]]);
+      line(color, 3, 1, wavy(sumY, current.sum, steps));
+
+      // the points that stay at zero, once the wave has built up
+      if (fits) {
+        ctx.globalAlpha = Math.min(1, Math.max(0, steps / LAP - 4));
+        for (let n = 0; n <= halves; n++) ball(x(n * CELLS / halves), sumY, 3, "#fff");
+        ctx.globalAlpha = 1;
+      }
+
+      // what the sum does: when a trip has reached the right wall, the reflection of the one before is still smaller
+      const caughtUp = RIGHT * pile(trips - 1) / pile(Math.max(1, trips));
+      ctx.fillStyle = "#fff";
+      ctx.fillText(!fits && trips > 1 ? "stays small" : trips < 2 ? "travels" : caughtUp < 0.95 ? "still travels" : "standing wave", left, sumY + 62, column - wall);
+
+      // the meter
+      const aligned = alignment(wave);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+      ctx.fillRect(left, height - 42, length, 8);
+      ctx.fillStyle = color;
+      ctx.fillRect(left, height - 42, length * aligned, 8);
+      ctx.fillText(`${Math.round(100 * aligned)}% aligned`, left, height - 14, column - wall);
+    });
+  }
+
+  // ---- controls ----
+  function begin() {
+    restart();
+    if (still) {                       // with reduced motion, only the picture after the last stop
+      simulate(END);
+      slow = steps + CELLS / 10;       // a moment at which the two waves don't cover each other
+    }
+    paused = false;
+    pause.textContent = "Pause";
+  }
+  begin();
+  root.querySelector("[data-restart]").addEventListener("click", begin);
+  slider.addEventListener("input", () => {
+    waves[1].halves = slider.valueAsNumber;
+    begin();
+  });
+  pause.addEventListener("click", () => {
+    paused = !paused;
+    pause.textContent = paused ? "Continue" : "Pause";
+  });
+  if (still) pause.remove();
+
+  let frame = requestAnimationFrame(tick);   // one picture even before the widget is on screen
+  let last = 0;
+  function tick(now) {
+    if (!still && !paused) {
+      const passed = PACE * Math.min((now - last) / 1000, 0.05);
+      slow += passed;
+      owed += passed * speed();
+    }
+    last = now;
+    const due = Math.min(steps < FOLLOWED ? Math.round(owed) : Math.floor(owed / LAP) * LAP, END - steps);
+    simulate(due);
+    owed -= due;
+    draw();
+    frame = requestAnimationFrame(tick);
+  }
+  // Runs only while at least a third of the picture is on screen, so that nobody misses the start
+  new IntersectionObserver(entries => {
+    cancelAnimationFrame(frame);
+    if (entries.at(-1).intersectionRatio >= 0.33) frame = requestAnimationFrame(tick);
+  }, { threshold: 0.33 }).observe(canvas);
+})();
+</script>
+
+{% elsif include.widget == "what-is-a-mode" %}
+<style>
+  #what-is-a-mode-widget { margin: 30px 0; padding: 14px; color: #243340; background: #fff; border: 1px solid #dce5e9; border-radius: 12px; box-shadow: 0 12px 30px rgba(36, 51, 64, 0.06); font: 400 14px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  #what-is-a-mode-widget .title { margin-bottom: 10px; font-size: 16px; font-weight: 700; }
+  #what-is-a-mode-widget canvas { display: block; width: 100%; height: 500px; background: #0b1220; border-radius: 8px; }
+  #what-is-a-mode-widget p { margin: 10px 0 0; color: #647783; font-size: 13px; }
+</style>
+
+<div id="what-is-a-mode-widget">
+  <div class="title">What is a mode?</div>
+  <canvas role="img" aria-label="The first three modes of a box with one, two and three half-waves between the walls, each swinging at its own frequency, and below them their sum, which keeps changing shape."></canvas>
+  <p><strong>A mode is one standing-wave shape that fits the box.</strong> The dotted outline is the shape, and it never changes. The only thing that changes is how far it is swung out right now, which is a single number, q(t).</p>
+  <p>Each half-wave has a dot on a faint spring, so mode 2 has two and mode 3 has three. Neighboring ones always move in opposite directions. They are locked together by the one q(t), so a mode counts as one oscillator, however many dots it has. Each dot moves exactly like a mass on a spring, and that is more than a picture: both follow the same equation, q'' + ω²q = 0, and a mode with a higher frequency is simply a stiffer spring.</p>
+  <p>The bottom row adds the three modes up. It looks complicated and keeps changing shape, but it is nothing more than these three simple swings happening at the same time.</p>
+</div>
+
+<script>
+(() => {
+  const canvas = document.querySelector("#what-is-a-mode-widget canvas");
+  const ctx = canvas.getContext("2d");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const SWING = 34;       // px, how far a mode swings out
+  const PERIOD = 4;       // seconds for one swing of the first mode
+  const modes = [
+    { n: 1, color: "#ffab5c", text: "1 half-wave:  λ = 2L,  ν = c / 2L" },
+    { n: 2, color: "#3ddc84", text: "2 half-waves:  λ = L,  ν = 2 × c / 2L" },
+    { n: 3, color: "#7fb2ff", text: "3 half-waves:  λ = 2L / 3,  ν = 3 × c / 2L" }
+  ];
+  let time = 0.4;         // seconds
+
+  // how far mode n is swung out right now, between -1 and 1; mode n swings n times as fast as the first
+  const q = n => Math.cos(2 * Math.PI * n * time / PERIOD);
+  const shape = (n, u) => Math.sin(Math.PI * n * u);   // u: 0 at the left wall, 1 at the right wall
+
+  function curve(left, length, y, height) {
+    ctx.beginPath();
+    for (let x = 0; x <= length; x += 2) ctx.lineTo(left + x, y - height(x / length));
+    ctx.stroke();
+  }
+  function dot(x, y, r) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+
+  function draw() {
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    const sharpness = Math.min(window.devicePixelRatio, 2);
+    canvas.width = Math.round(width * sharpness);
+    canvas.height = Math.round(height * sharpness);
+    ctx.scale(sharpness, sharpness);
+    ctx.font = `${width < 500 ? 11 : 12}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+
+    const left = 26, length = width - 2 * left;
+    const rows = [66, 172, 278, 420];   // middle of every row
+
+    ctx.fillStyle = "#33415c";
+    ctx.fillRect(left - 10, 20, 10, height - 56);
+    ctx.fillRect(left + length, 20, 10, height - 56);
+
+    rows.forEach((y, i) => {
+      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.lineWidth = 1;
+      curve(left, length, y, () => 0);
+    });
+
+    modes.forEach(({ n, color, text }, i) => {
+      const y = rows[i];
+      ctx.fillStyle = color;
+      ctx.fillText(`mode ${n}`, left + 6, y - 42);
+      ctx.textAlign = "right";
+      ctx.fillText(text, left + length - 6, y - 42, length - 70);
+      ctx.textAlign = "left";
+
+      // the middle of every half-wave behaves like a mass on a spring that is anchored at zero
+      const masses = Array.from({ length: n }, (_, k) => {
+        const u = (k + 0.5) / n;
+        return [left + u * length, y - SWING * q(n) * shape(n, u)];
+      });
+      ctx.strokeStyle = "rgba(255,255,255,0.3)";
+      ctx.lineWidth = 1;
+      masses.forEach(([x, mass]) => {
+        ctx.beginPath();
+        ctx.moveTo(x - 7, y);
+        ctx.lineTo(x + 7, y);
+        ctx.moveTo(x, y);
+        for (let k = 1; k < 10; k++) ctx.lineTo(x + (k % 2 ? 4 : -4), y + (mass - y) * k / 10);
+        ctx.lineTo(x, mass);
+        ctx.stroke();
+      });
+
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 5]);
+      [1, -1].forEach(side => curve(left, length, y, u => side * SWING * shape(n, u)));
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = 3;
+      curve(left, length, y, u => SWING * q(n) * shape(n, u));
+
+      ctx.fillStyle = "#fff";
+      for (let k = 0; k <= n; k++) dot(left + k * length / n, y, 3);
+      ctx.fillStyle = color;
+      masses.forEach(([x, mass]) => dot(x, mass, 6));
+
+    });
+
+    ctx.strokeStyle = "rgba(255,255,255,0.2)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(left, 334);
+    ctx.lineTo(left + length, 334);
+    ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.fillText("all three modes added up", left + 6, 354);
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 3;
+    curve(left, length, rows[3], u => 0.6 * SWING * modes.reduce((sum, { n }) => sum + q(n) * shape(n, u), 0));
+
+    // the length of the box
+    ctx.strokeStyle = "rgba(255,255,255,0.45)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(left, height - 20);
+    ctx.lineTo(left + length, height - 20);
+    [[left, 1], [left + length, -1]].forEach(([x, way]) => {
+      ctx.moveTo(x + 7 * way, height - 25);
+      ctx.lineTo(x, height - 20);
+      ctx.lineTo(x + 7 * way, height - 15);
+    });
+    ctx.stroke();
+    ctx.fillStyle = "#0b1220";
+    ctx.fillRect(left + length / 2 - 10, height - 28, 20, 16);
+    ctx.fillStyle = "#fff";
+    ctx.fillText("L", left + length / 2 - 3, height - 16);
+  }
+
+  let frame = requestAnimationFrame(tick);
+  let last = 0;
+  function tick(now) {
+    if (!still) time += Math.min((now - last) / 1000, 0.05);
+    last = now;
+    draw();
+    frame = requestAnimationFrame(tick);
+  }
+  // runs only while the widget is on screen
+  new IntersectionObserver(entries => {
+    cancelAnimationFrame(frame);
+    if (entries.at(-1).isIntersecting) frame = requestAnimationFrame(tick);
+  }).observe(canvas);
+})();
+</script>
+
+{% elsif include.widget == "equipartition-modes" %}
+<style>
+  #equipartition-modes-widget { margin: 30px 0; padding: 14px; color: #243340; background: #fff; border: 1px solid #dce5e9; border-radius: 12px; box-shadow: 0 12px 30px rgba(36, 51, 64, 0.06); font: 400 14px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  #equipartition-modes-widget .em-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #equipartition-modes-widget h4,
+  #equipartition-modes-widget h5 { margin: 0; color: #243340; font: 700 16px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0; text-transform: none; }
+  #equipartition-modes-widget h5 { margin-bottom: 8px; font-size: 14px; }
+  #equipartition-modes-widget h5 small { display: block; color: #647783; font-size: 12px; font-weight: 400; }
+  #equipartition-modes-widget .em-step { margin-top: 18px; }
+  #equipartition-modes-widget .em-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 10px; }
+  #equipartition-modes-widget canvas { display: block; width: 100%; height: 276px; background: #0b1220; border-radius: 8px; }
+  #equipartition-modes-widget [data-em-count] { height: 290px; }
+  #equipartition-modes-widget p { margin: 8px 0 0; color: #647783; font-size: 13px; text-align: left; }
+  #equipartition-modes-widget button { flex: none; height: auto; margin: 0; padding: 8px 14px; color: #243340 !important; background: #fff; border: 1px solid #dce5e9; border-radius: 6px; box-shadow: none; font: 600 12px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0; text-transform: none; cursor: pointer; }
+  #equipartition-modes-widget button:focus-visible { outline: 3px solid #4f9fa8; outline-offset: 2px; }
+  #equipartition-modes-widget [hidden] { display: none; }
+</style>
+
+<div id="equipartition-modes-widget" role="group" aria-labelledby="equipartition-modes-title">
+  <div class="em-head">
+    <h4 id="equipartition-modes-title">One \(k_BT\) for every mode</h4>
+    <button type="button" hidden>Pause</button>
+  </div>
+  <noscript><p>The pictures need JavaScript. Classical equipartition gives every mode the same average energy k<sub>B</sub>T and there is no last mode, so its spectrum keeps rising. The measured spectrum peaks and falls off instead.</p></noscript>
+  <div data-em-story hidden>
+    <div class="em-step">
+      <div class="em-pair">
+        <div>
+          <h5>What's happening <small>equal average energy</small></h5>
+          <canvas role="img" aria-label="Modes 1, 2 and 3 each hold an average energy of k B T. The higher modes swing faster, and their coordinate q swings less far."></canvas>
+        </div>
+        <div>
+          <h5>What's not happening ... <small>one lasting energy pocket</small></h5>
+          <canvas role="img" aria-label="The same total energy, but mode 1 keeps almost all of it while modes 2 and 3 barely move."></canvas>
+        </div>
+      </div>
+      <p>Both sides hold \(3k_BT\) in total. On the left every mode averages \(k_BT\), so the higher ones swing faster, and their oscillator coordinate \(q\) swings less far (the electric field itself swings equally far in all of them). On the right mode 1 keeps almost everything. A lopsided moment like that can happen, but it doesn't last.</p>
+    </div>
+    <div class="em-step">
+      <h5>What happens next <small>one more allowed mode, another \(k_BT\)</small></h5>
+      <canvas data-em-count role="img" aria-label="Modes 1 to 3, and a fourth row which stands for the higher modes, with more nodes and shorter wavelengths. Every mode gets k B T, so the total keeps growing."></canvas>
+      <p>For the long waves at the top classical physics does just fine. But the fourth row never runs out: every new mode \(n=4,5,\ldots\) brings one more node, a shorter wavelength \(\lambda_n=2L/n\to0\) and another \(k_BT\). So the total energy \(U\) grows without bound.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById("equipartition-modes-widget");
+  const story = root.querySelector("[data-em-story]");
+  const button = root.querySelector("button");
+  const [equal, pocket, count] = root.querySelectorAll("canvas");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const COLORS = ["#ffab5c", "#3ddc84", "#7fb2ff", "#b997ff"];   // modes 1, 2, 3 and the fourth row
+  const FADED = "rgba(255,255,255,0.7)";
+  const PERIOD = 4;     // seconds for one swing of mode 1, mode n swings n times as fast
+  const HIGHEST = 10;   // the fourth row steps from mode 4 up to this one
+  const STEP = 0.9;     // seconds per mode
+  const HOLD = 2.5;     // seconds on the highest one
+
+  let time = 0.3;       // seconds
+  let paused = false, visible = false, frame = 0, last = 0;
+
+  // how far mode n is swung out right now, between -1 and 1
+  const swing = n => still ? 1 : Math.cos(2 * Math.PI * n * time / PERIOD + n);
+
+  // sizes the canvas for the screen, which also empties it
+  function surface(canvas) {
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    const sharpness = Math.min(window.devicePixelRatio, 2);
+    canvas.width = Math.round(width * sharpness);
+    canvas.height = Math.round(height * sharpness);
+    const ctx = canvas.getContext("2d");
+    ctx.scale(sharpness, sharpness);
+    ctx.lineCap = ctx.lineJoin = "round";
+    ctx.font = `${width < 500 ? 11 : 12}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+    return { ctx, width, height };
+  }
+
+  // fillText which sets the B of "k_BT" as a subscript
+  function write(ctx, text, x, y, color, align = "left") {
+    const font = ctx.font;
+    const low = font.replace(/\d+px/, "8px");
+    const pieces = text.split(/(_B)/).map(piece => {
+      const sub = piece === "_B";
+      const part = sub ? "B" : piece;
+      ctx.font = sub ? low : font;
+      return { part, sub, width: ctx.measureText(part).width };
+    });
+    const total = pieces.reduce((sum, { width }) => sum + width, 0);
+    let at = align === "right" ? x - total : align === "center" ? x - total / 2 : x;
+    ctx.fillStyle = color;
+    pieces.forEach(({ part, sub, width }) => {
+      ctx.font = sub ? low : font;
+      ctx.fillText(part, at, sub ? y + 3 : y);
+      at += width;
+    });
+    ctx.font = font;
+  }
+
+  function line(ctx, points, color, width) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    points.forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.stroke();
+  }
+
+  function dot(ctx, x, y, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, 2.5, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+
+  function walls(ctx, left, length, height) {
+    ctx.fillStyle = "#33415c";
+    ctx.fillRect(left - 5, 6, 5, height);
+    ctx.fillRect(left + length, 6, 5, height);
+  }
+
+  // vertical energy bar standing on `bottom`, filled up to `filled` of its height
+  function energyBar(ctx, x, bottom, height, filled, color) {
+    ctx.fillStyle = "rgba(255,255,255,0.13)";
+    ctx.fillRect(x - 7, bottom - height, 14, height);
+    ctx.fillStyle = color;
+    ctx.fillRect(x - 7, bottom - height * filled, 14, height * filled);
+  }
+
+  // mode n between the walls: where it rests, the range it swings through, where it is now and its nodes
+  function mode(ctx, n, left, length, y, amplitude, color) {
+    const shape = factor => Array.from({ length: 121 }, (_, i) =>
+      [left + i / 120 * length, y - factor * amplitude * Math.sin(n * Math.PI * i / 120)]);
+    line(ctx, [[left, y], [left + length, y]], "rgba(255,255,255,0.16)", 1);
+    ctx.globalAlpha = 0.5;
+    ctx.setLineDash([2, 5]);
+    line(ctx, shape(1), color, 1);
+    line(ctx, shape(-1), color, 1);
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    line(ctx, shape(swing(n)), color, 3);
+    for (let k = 0; k <= n; k++) dot(ctx, left + k * length / n, y, "#fff");
+  }
+
+  // modes 1 to 3 with the given energies in units of k_BT
+  function box(canvas, energies) {
+    const { ctx, width, height } = surface(canvas);
+    const left = 12, length = width - 2 * left - 56;   // room for the bars
+    walls(ctx, left, length, height - 12);
+    energies.forEach((energy, i) => {
+      const n = i + 1, top = i * height / 3, color = COLORS[i];
+      write(ctx, `mode ${n}`, left + 5, top + 18, color);
+      write(ctx, `${energy} k_BT`, width - 30, top + 18, color, "center");
+      energyBar(ctx, width - 30, top + 86, 60, energy / 3, color);   // share of the total, 3 k_BT
+      // at equal energy, a mode which swings n times as fast only gets 1/n as far
+      mode(ctx, n, left, length, top + 61, 30 * Math.sqrt(energy / 2.9) / n, color);
+    });
+  }
+
+  // modes 1 to 3 stay and the fourth row steps through the higher ones, each of them with k_BT
+  function counting() {
+    const { ctx, width, height } = surface(count);
+    const left = width < 500 ? 80 : 96, length = width - left - 58;
+    const fourth = still ? 7 : Math.min(HIGHEST, 4 + Math.floor(time % ((HIGHEST - 4) * STEP + HOLD) / STEP));
+    walls(ctx, left, length, height - 32);
+    [[1, 40], [2, 100], [3, 160], [fourth, 236]].forEach(([n, y], i) => {
+      write(ctx, `mode ${n}`, 8, y - 3, COLORS[i]);
+      write(ctx, `λ = ${n === 1 ? "2L" : n === 2 ? "L" : `2L / ${n}`}`, 8, y + 13, FADED);
+      mode(ctx, n, left, length, y, 28 / n, COLORS[i]);
+      energyBar(ctx, width - 26, y + 12, 34, 1, COLORS[i]);
+      write(ctx, "k_BT", width - 26, y + 26, "#fff", "center");
+    });
+    [190, 198, 206].forEach(y => dot(ctx, left + length / 2, y, FADED));
+    write(ctx, still || fourth === HIGHEST ? `U = ${fourth} k_BT so far, and n keeps going` : `modes 1 to ${fourth}:  U = ${fourth} k_BT`, 8, height - 10, "#fff");
+  }
+
+  function draw() {
+    box(equal, [1, 1, 1]);
+    box(pocket, [2.9, 0.05, 0.05]);
+    counting();
+  }
+
+  function tick(now) {
+    time += Math.min((now - last) / 1000, 0.05);
+    last = now;
+    draw();
+    frame = requestAnimationFrame(tick);
+  }
+
+  // the modes only move while the widget is on screen and not paused
+  function run() {
+    cancelAnimationFrame(frame);
+    if (visible && !paused) {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  story.hidden = false;
+  new ResizeObserver(draw).observe(story);
+  if (still) return;
+
+  button.hidden = false;
+  button.addEventListener("click", () => {
+    paused = !paused;
+    button.textContent = paused ? "Continue" : "Pause";
+    run();
+  });
+  new IntersectionObserver(entries => {
+    visible = entries.at(-1).isIntersecting;
+    run();
+  }).observe(root);
+})();
+</script>
+
+{% elsif include.widget == "uv-spectrum" or include.widget == "uv-spectrum-planck" %}
+<style>
+  #{{ include.widget }}-widget { margin: 30px 0; padding: 14px; color: #243340; background: #fff; border: 1px solid #dce5e9; border-radius: 12px; box-shadow: 0 12px 30px rgba(36, 51, 64, 0.06); font: 400 14px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  #{{ include.widget }}-widget .uv-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  #{{ include.widget }}-widget h4 { margin: 0; color: #243340; font: 700 16px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0; text-transform: none; }
+  #{{ include.widget }}-widget canvas { display: block; width: 100%; height: 360px; background: #0b1220; border-radius: 8px; }
+  #{{ include.widget }}-widget p { margin: 10px 0 0; color: #647783; font-size: 13px; text-align: left; }
+  #{{ include.widget }}-widget button { flex: none; height: auto; margin: 0; padding: 8px 14px; color: #243340 !important; background: #fff; border: 1px solid #dce5e9; border-radius: 6px; box-shadow: none; font: 600 12px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: 0; text-transform: none; cursor: pointer; }
+  #{{ include.widget }}-widget button:focus-visible { outline: 3px solid #4f9fa8; outline-offset: 2px; }
+  @media (max-width: 600px) {
+    #{{ include.widget }}-widget canvas { height: 330px; }
+  }
+</style>
+
+<div id="{{ include.widget }}-widget" role="group" aria-labelledby="{{ include.widget }}-title">
+  <div class="uv-head">
+    <h4 id="{{ include.widget }}-title">{% if include.widget == "uv-spectrum-planck" %}Planck against the data{% else %}From cavity modes to the spectrum{% endif %}</h4>
+    <button type="button" hidden>Pause</button>
+  </div>
+{% if include.widget == "uv-spectrum-planck" %}
+  <canvas role="img" aria-label="Measured points rise, peak and fall with frequency. The dashed classical curve keeps rising, whereas Planck's curve follows the points."></canvas>
+  <p>The white points are the observed spectrum (illustrative points scattered around the measured shape, not an original data set). The dashed curve is the classical prediction which shoots out of the top of the plot. The colored curve is Planck's prediction which runs right through the points.</p>
+  <noscript><p>Enable JavaScript to see the plot. The classical spectrum rises without bound, whereas Planck's spectrum follows the observed peak and fall.</p></noscript>
+{% else %}
+  <canvas role="img" aria-label="Classical and measured blackbody spectra. The measured spectrum changes from orange through green and blue to purple as frequency rises, matching the miniature standing-wave modes along the frequency axis."></canvas>
+  <p><strong>The colored waves under the axis are the same cavity modes as above.</strong> Moving right adds nodes, raises the frequency and shortens the wavelength. The measured spectrum changes color accordingly, from long orange waves through green and blue to short purple waves. Classical physics predicts the dashed orange spectrum instead, which shoots out of the top of the plot and never comes back.</p>
+  <noscript><p>Enable JavaScript to animate the mode-colored frequency axis. The classical spectrum rises without bound, whereas the measured spectrum reaches a finite peak and then falls.</p></noscript>
+{% endif %}
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById("{{ include.widget }}-widget");
+  const planck = {{ include.widget | jsonify }} === "uv-spectrum-planck";
+  if (!root) return;
+  const canvas = root.querySelector("canvas");
+  const button = root.querySelector("button");
+  const ctx = canvas.getContext("2d");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const COLORS = ["#ffab5c", "#3ddc84", "#7fb2ff", "#b997ff"];
+  const MODE_COUNT = 7;
+  let time = 0.4;
+  let paused = false, visible = false, frame = 0, last = 0;
+
+  function surface() {
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    const sharpness = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * sharpness);
+    canvas.height = Math.round(height * sharpness);
+    ctx.setTransform(sharpness, 0, 0, sharpness, 0, 0);
+    ctx.lineCap = ctx.lineJoin = "round";
+    ctx.font = `${width < 500 ? 10 : 11}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
+    return { width, height };
+  }
+
+  function line(points, color, width, dash = []) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    points.forEach(([x, y], index) => index ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function dot(x, y, radius, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+
+  function colorForMode(n) {
+    return n <= 3 ? COLORS[n - 1] : COLORS[3];
+  }
+
+  function miniatureMode(n, center, y, width, phase) {
+    const left = center - width / 2;
+    const amplitude = 6;
+    const color = colorForMode(n);
+    const points = Array.from({ length: 61 }, (_, index) => {
+      const u = index / 60;
+      return [left + u * width, y - amplitude * phase * Math.sin(n * Math.PI * u)];
+    });
+    ctx.fillStyle = "#33415c";
+    ctx.fillRect(left - 2, y - 10, 2, 20);
+    ctx.fillRect(left + width, y - 10, 2, 20);
+    line(points, color, 2);
+    for (let node = 0; node <= n; node++) dot(left + node * width / n, y, 1.4, "#fff");
+  }
+
+  function draw() {
+    const { width, height } = surface();
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = "#0b1220";
+    ctx.fillRect(0, 0, width, height);
+
+    const left = width < 500 ? 38 : 52;
+    const right = width - 18;
+    const top = 28;
+    const bottom = height - 108;
+    const plotWidth = right - left;
+    const plotHeight = bottom - top;
+    const xMax = 8;
+    const cycle = time % (planck ? 12 : 9);
+    const reveal = still ? 1 : Math.min(1, cycle / 5);
+    const px = x => left + x / xMax * plotWidth;
+    const yMax = 2;   // linear axis: the classical curve leaves the plot at x = sqrt(yMax)
+    const py = value => bottom - value / yMax * plotHeight;
+    const measured = x => x < 0.001 ? x * x : x ** 3 / Math.expm1(x);
+    const measuredGradient = ctx.createLinearGradient(left, 0, right, 0);
+    measuredGradient.addColorStop(0, COLORS[0]);
+    measuredGradient.addColorStop(0.25, COLORS[1]);
+    measuredGradient.addColorStop(0.48, COLORS[2]);
+    measuredGradient.addColorStop(0.68, COLORS[3]);
+    measuredGradient.addColorStop(1, COLORS[3]);
+    const measuredFill = ctx.createLinearGradient(left, 0, right, 0);
+    measuredFill.addColorStop(0, "rgba(255,171,92,0.16)");
+    measuredFill.addColorStop(0.25, "rgba(61,220,132,0.16)");
+    measuredFill.addColorStop(0.48, "rgba(127,178,255,0.16)");
+    measuredFill.addColorStop(0.68, "rgba(185,151,255,0.16)");
+    measuredFill.addColorStop(1, "rgba(185,151,255,0.16)");
+
+    line([[left, top], [left, bottom], [right, bottom]], "rgba(255,255,255,0.35)", 1);
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.fillText("energy density", left, 16);
+
+    function graph(value, color, dash = [], fill = null, amount = reveal) {
+      const points = [];
+      const steps = Math.max(1, Math.floor(180 * amount));
+      for (let index = 0; index <= steps; index++) {
+        const x = xMax * index / 180;
+        points.push([px(x), py(value(x))]);
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(left, top, plotWidth, plotHeight);
+      ctx.clip();
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        [...points, [points.at(-1)[0], bottom], [left, bottom]].forEach(([x, y], index) => index ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+        ctx.closePath();
+        ctx.fill();
+      }
+      line(points, color, 3, dash);
+      ctx.restore();
+    }
+
+    // with Planck's variant the data and the classical curve come first, his curve afterwards
+    const fitted = still ? 1 : Math.max(0, Math.min(1, (cycle - 5) / 4));
+    graph(x => x * x, COLORS[0], [7, 5]);
+    if (!planck) graph(measured, measuredGradient, [], measuredFill);
+    else {
+      if (fitted > 0) graph(measured, measuredGradient, [], measuredFill, fitted);
+      const scatter = [1.05, 0.95, 1.03, 0.98, 1.06, 0.96, 1.02, 0.94, 1.04, 0.97, 1.05, 0.95, 1.03, 0.97, 1.02];
+      scatter.forEach((factor, i) => {
+        const x = 0.4 + i * 0.5;
+        if (x <= xMax * reveal) dot(px(x), py(measured(x) * factor), 3.5, "#fff");
+      });
+    }
+
+    const exit = Math.sqrt(yMax);
+    if (reveal > exit / xMax) {
+      const x = px(exit);
+      line([[x - 6, top + 7], [x, top - 1], [x + 3, top + 9]], COLORS[0], 2);
+      ctx.fillStyle = COLORS[0];
+      ctx.fillText("classical: shoots off to infinity", x + 10, top + 8);
+    }
+    if (reveal > 0.55) {
+      ctx.fillStyle = COLORS[2];
+      ctx.fillText(planck ? "observed: peaks, then falls" : "measured: peaks, then falls", Math.min(px(2.8), right - 145), py(measured(2.8)) - 10);
+    }
+
+    if (planck && fitted > 0.8) {
+      ctx.fillStyle = COLORS[3];
+      ctx.fillText("Planck's prediction", Math.min(px(5.6), right - 110), py(measured(5.6)) - 14);
+    }
+
+    const axisY = height - 61;
+    const slot = plotWidth / MODE_COUNT;
+    for (let n = 1; n <= MODE_COUNT; n++) {
+      const center = left + (n - 0.5) * slot;
+      const shown = n / MODE_COUNT <= reveal + 0.04;
+      ctx.globalAlpha = shown ? 1 : 0.15;
+      miniatureMode(n, center, axisY, Math.min(46, slot * 0.7), Math.cos(2 * Math.PI * n * time / 4));
+      ctx.fillStyle = colorForMode(n);
+      ctx.textAlign = "center";
+      ctx.fillText(`mode ${n}`, center, axisY + 22);
+      ctx.globalAlpha = 1;
+    }
+    ctx.textAlign = "right";
+    ctx.fillStyle = "rgba(255,255,255,0.7)";
+    ctx.fillText("higher frequency / shorter wavelength ->", right, height - 10);
+    ctx.textAlign = "left";
+  }
+
+  function tick(now) {
+    if (!paused) time += Math.min((now - last) / 1000, 0.05);
+    last = now;
+    draw();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function run() {
+    cancelAnimationFrame(frame);
+    if (visible && !paused) {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  new ResizeObserver(draw).observe(root);
+  if (still) return;
+  button.hidden = false;
+  button.addEventListener("click", () => {
+    paused = !paused;
+    button.textContent = paused ? "Continue" : "Pause";
+    run();
+  });
+  new IntersectionObserver(entries => {
+    visible = entries.at(-1).isIntersecting;
+    run();
+  }).observe(root);
+})();
+</script>
+
+{% elsif include.widget == "hot-atom" %}
+<style>
+  #hot-atom-widget {
+    margin: 30px 0;
+    padding: 14px;
+    color: #243340;
+    background: #fff;
+    border: 1px solid #dce5e9;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(36, 51, 64, 0.06);
+    font: 400 14px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  #hot-atom-widget canvas { display: block; width: 100%; height: 440px; background: #0b1220; border-radius: 8px; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+  #hot-atom-widget [data-neighbors] canvas { height: 320px; margin-top: 14px; }
+  #hot-atom-widget input { display: block; width: 100%; margin: 16px 0 10px; accent-color: #d9622b; }
+  #hot-atom-widget output { display: block; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #hot-atom-widget p { margin: 4px 0 0; color: #647783; font-size: 13px; }
+  #hot-atom-widget button {
+    display: block;
+    height: auto;
+    margin: 14px 0 0;
+    padding: 8px 14px;
+    color: #243340 !important;
+    background: #fff;
+    border: 1px solid #dce5e9;
+    border-radius: 6px;
+    box-shadow: none;
+    font: 600 12px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    letter-spacing: 0;
+    text-transform: none;
+    cursor: pointer;
+  }
+</style>
+
+<div id="hot-atom-widget">
+  <canvas role="img" aria-label="A three-dimensional view of one atom. Its electron circles the nucleus, and its up-and-down motion sends circular ripples across a flat surface."></canvas>
+  <input type="range" min="300" max="6000" step="50" value="1500" autocomplete="off" aria-label="Temperature in kelvin">
+  <output aria-live="polite"></output>
+  <p><strong>The electron circles the nucleus.</strong> As it goes round, its height rises and falls smoothly, and that up-and-down sends rings out like a puddle. Grab the electron to move it yourself, or drag anywhere else to tilt the view. The height of the ripples is the <span style="color:#d97a22">electric field</span> on a flat slice through the atom; a magnetic field travels with them, circling the atom.</p>
+  <p>Hold the electron still and the puddle goes flat: the electron still has its electric field, but nothing travels. Let go and the heat sends it circling again, wider when hotter. A cartoon of the atom, whose nucleus was only discovered in 1911.</p>
+  <button type="button" aria-expanded="false">Show two neighboring atoms</button>
+  <div data-neighbors hidden>
+    <canvas role="img" aria-label="Two neighboring atoms passing energy back and forth as waves."></canvas>
+    <p><strong>Absorbing is emitting run backwards.</strong> One atom sends out a wave, the wave sets the neighbor's electron shaking, and a moment later the neighbor sends it back. The meters show the energy changing hands.</p>
+    <p>Inside a wall at one temperature, each atom gets back as much as it gives. Only at the surface does a wave find no neighbor and escape. This is simplified: a real wave reaches many atoms at once, and each takes only a little.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById("hot-atom-widget");
+  const [atomCanvas, neighborsCanvas] = root.querySelectorAll("canvas");
+  const slider = root.querySelector("input");
+  const button = root.querySelector("button");
+  const neighbors = root.querySelector("[data-neighbors]");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // The atom is drawn far too large next to its waves, which is why the electron may move faster than they do
+  const WAVE_SPEED = 100;    // px per second
+  const TOP_SPEED = 180;     // px per second, keeps a flung electron calm
+  const SPIN = 2.4;          // rad per second; heat widens the orbit without speeding it up
+  const VIEWER = 900;        // px, distance from which the water is seen
+  const STEP = 1 / 60;       // seconds between two entries of `past`
+  const MEMORY = 360;        // entries in `past`; a wave needs about 220 steps to cross the water
+
+  const warmth = () => Math.sqrt(slider.valueAsNumber / 6000);   // a swing grows with the square root of its energy
+  const orbit = () => 60 * warmth();                             // px, radius of the circle the heat drives
+  const reach = () => 70 + 70 * warmth();                        // px, how far the electron can be pulled
+
+  let pitch = 0.55;          // rad, how steeply the view looks down
+  let time = 0;              // seconds since the neighbors were revealed
+
+  // ---- one atom: its electron moves in an upright plane (x, y), and the water lies flat through the nucleus ----
+  const electron = { x: 0, y: 0, vx: 0, vy: 0 };
+  const water = { push: 0, height: 0 };   // at the atom
+  const past = [];                        // past[n]: electron and water n steps ago
+  let held = null;                        // where the pointer is while it holds the electron
+
+  function step() {
+    const { x, y, vx, vy } = electron;
+    let ax, ay;
+    if (held) {
+      // a soft spring to the pointer, or as far toward it as the electron can reach
+      const leash = Math.min(1, reach() / Math.hypot(held.x, held.y));
+      ax = 64 * (leash * held.x - x) - 16 * vx;
+      ay = 64 * (leash * held.y - y) - 16 * vy;
+    } else {
+      // a spring to the nucleus, plus the heat, which nudges the electron into a steady circle
+      const angle = Math.atan2(y, x);
+      const speed = SPIN * orbit();
+      ax = -(SPIN ** 2) * x - 1.5 * (vx + speed * Math.sin(angle));
+      ay = -(SPIN ** 2) * y - 1.5 * (vy - speed * Math.cos(angle));
+    }
+    electron.vx += ax * STEP;
+    electron.vy += ay * STEP;
+    const brake = Math.min(1, TOP_SPEED / Math.hypot(electron.vx, electron.vy));
+    electron.vx *= brake;
+    electron.vy *= brake;
+    electron.x += electron.vx * STEP;
+    electron.y += electron.vy * STEP;
+
+    // the up-and-down acceleration lifts the water, capped and smoothed twice so that even a frantic jiggle makes gentle waves
+    const push = 24 * Math.tanh((electron.vy - vy) / STEP / 260);
+    water.push += 0.1 * (push - water.push);
+    water.height += 0.1 * (water.push - water.height);
+
+    past.unshift({ x: electron.x, y: electron.y, height: water.height });
+    if (past.length > MEMORY) past.pop();
+  }
+  // Puts the electron on its circle and lets six seconds pass, so that its rings have spread out already
+  function settle() {
+    Object.assign(electron, { x: orbit(), y: 0, vx: 0, vy: SPIN * orbit() });
+    for (let i = 0; i < MEMORY; i++) step();
+  }
+  settle();
+
+  // Height of the water r px from the atom: what left the atom r / WAVE_SPEED seconds ago, fading on its way out
+  const ripple = r => past[Math.round(r / WAVE_SPEED / STEP)].height * Math.min(r / 45, 1, Math.sqrt(70 / r));
+
+  // ---- drawing ----
+  // Empties a canvas, keeps it as sharp as the screen, and puts the origin in its middle
+  function prepare(canvas) {
+    const { clientWidth: width, clientHeight: height } = canvas;
+    const sharpness = Math.min(window.devicePixelRatio, 2);
+    canvas.width = Math.round(width * sharpness);   // setting the size also empties the canvas
+    canvas.height = Math.round(height * sharpness);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(sharpness, 0, 0, sharpness, canvas.width / 2, canvas.height / 2);
+    ctx.font = '12px "Helvetica Neue", Helvetica, Arial, sans-serif';
+    ctx.lineCap = ctx.lineJoin = "round";
+    return ctx;
+  }
+
+  // A charged ball marked with its sign (the same function as in hot-wall)
+  function drawCharge(ctx, x, y, r, sign) {
+    const [light, dark] = sign === "+" ? ["#ffd2c4", "#b8433f"] : ["#e6f6ff", "#2f86c9"];
+    const shade = ctx.createRadialGradient(x - r / 3, y - r / 3, r / 8, x, y, r);
+    shade.addColorStop(0, light);
+    shade.addColorStop(1, dark);
+    ctx.fillStyle = shade;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.fillStyle = "#0b1220";
+    ctx.fillRect(x - 0.55 * r, y - 0.125 * r, 1.1 * r, 0.25 * r);
+    if (sign === "+") ctx.fillRect(x - 0.125 * r, y - 0.55 * r, 0.25 * r, 1.1 * r);
+  }
+
+  // A nucleus at x0 with its electron and a dashed circle around it. The atom is too small for perspective to matter.
+  function drawAtom(ctx, x0, { x, y }, circle, size) {
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 6]);
+    ctx.beginPath();
+    ctx.ellipse(x0, 0, circle, circle * Math.cos(pitch), 0, 0, 2 * Math.PI);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const drawElectron = () => drawCharge(ctx, x0 + x, -y * Math.cos(pitch), size, "-");
+    if (y < 0) drawElectron();      // seen from above, a low electron is behind the nucleus
+    drawCharge(ctx, x0, 0, 9, "+");
+    if (y >= 0) drawElectron();
+  }
+
+  // A circle of water around x0, in perspective: calm water is faint, crests turn orange and troughs blue
+  function drawRing(ctx, x0, r, height, strength) {
+    const screenY = z => (z * Math.sin(pitch) - height * Math.cos(pitch)) * VIEWER / (VIEWER - z * Math.cos(pitch) - height * Math.sin(pitch));
+    const far = screenY(-r);
+    const near = screenY(r);
+    const lift = Math.min(1, Math.abs(height) / 9);
+    const peak = height > 0 ? [255, 160, 60] : [60, 150, 255];
+    const color = [80, 110, 150].map((calm, i) => calm + lift * (peak[i] - calm));
+    ctx.strokeStyle = `rgba(${color}, ${strength * (0.25 + 0.75 * lift)})`;
+    ctx.lineWidth = 2 + 2.5 * lift;
+    ctx.beginPath();
+    ctx.ellipse(x0, (far + near) / 2, r, (near - far) / 2, 0, 0, 2 * Math.PI);
+    ctx.stroke();
+  }
+
+  function drawSingleAtom() {
+    const ctx = prepare(atomCanvas);
+    const { clientWidth: width, clientHeight: height } = atomCanvas;
+    const shore = Math.min(370, 0.48 * width);   // where the water ends
+    for (let r = 9; r < shore; r += 9) drawRing(ctx, 0, r, ripple(r), 1 - (r / shore) ** 3);
+
+    // the electron's trail
+    ctx.strokeStyle = "rgba(143, 211, 255, 0.6)";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    past.slice(0, 70).forEach(({ x, y }) => ctx.lineTo(x, -y * Math.cos(pitch)));
+    ctx.stroke();
+    drawAtom(ctx, 0, electron, reach(), held ? 13 : 10);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#ffab5c";
+    ctx.fillText("height: electric field", width / 2 - 14, 24 - height / 2);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+    ctx.fillText("drag the electron, or drag elsewhere to tilt", 14 - width / 2, height / 2 - 14);
+  }
+
+  // ---- two neighbors: one gives its energy to a wave, the other takes it when the wave arrives, then the reverse ----
+  const APART = 220;                    // px between the two nuclei
+  const HANDOVER = 0.9;                 // seconds to give the energy, or to take it
+  const TRAVEL = APART / WAVE_SPEED;    // seconds until the wave arrives
+  const EXCHANGE = TRAVEL + HANDOVER;   // seconds until the two swap roles
+
+  function drawNeighbors() {
+    const ctx = prepare(neighborsCanvas);
+    const fit = Math.min(1, neighborsCanvas.clientWidth / 400);
+    ctx.scale(fit, fit);                // so that a phone shows both atoms whole
+    const nuclei = [-APART / 2, APART / 2];
+    const giver = Math.floor(time / EXCHANGE) % 2;
+    const t = time % EXCHANGE;
+    const given = Math.min(1, t / HANDOVER);
+    const taken = Math.max(0, (t - TRAVEL) / HANDOVER);
+    const energies = giver === 0 ? [1 - given, taken] : [taken, 1 - given];
+
+    for (let r = 40; r < 400; r += 40) drawRing(ctx, 0, r, 0, 0.5 * (1 - r / 400));   // calm water
+    // the wave: crests and troughs in turn, fading as the neighbor takes its energy
+    for (let i = 0; i < 9; i++) {
+      const r = WAVE_SPEED * (t - i * HANDOVER / 8);
+      const height = (-1) ** i * (5 + 10 * warmth()) * Math.sin(Math.PI * (i + 0.5) / 9);
+      if (r > 8) drawRing(ctx, nuclei[giver], r, height, (1 - r / 320) * Math.sqrt(1 - taken));
+    }
+
+    ctx.textAlign = "center";
+    nuclei.forEach((x0, i) => {
+      const r = 78 * warmth() * Math.sqrt(0.12 + 0.88 * energies[i]);   // more energy, wider orbit
+      const angle = SPIN * time + i * Math.PI;
+      drawAtom(ctx, x0, { x: r * Math.cos(angle), y: r * Math.sin(angle) }, r, 10);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+      ctx.fillRect(x0 - 45, 102, 90, 8);
+      ctx.fillStyle = "#ffab5c";
+      ctx.fillRect(x0 - 45, 102, 90 * energies[i], 8);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.6)";
+      ctx.fillText("energy", x0, 126);
+    });
+  }
+
+  // ---- controls ----
+  function describe() {
+    const T = slider.valueAsNumber;
+    root.querySelector("output").textContent = T === 300
+      ? "300 K, room temperature"
+      : `${T.toLocaleString("en-US")} K: the heat circles the electron ${Math.sqrt(T / 300).toFixed(1)} times as wide as at room temperature, and you can pull it further`;
+  }
+  slider.addEventListener("input", () => {
+    describe();
+    if (still) settle();
+  });
+  describe();
+
+  button.addEventListener("click", () => {
+    neighbors.hidden = !neighbors.hidden;
+    button.setAttribute("aria-expanded", !neighbors.hidden);
+    button.textContent = neighbors.hidden ? "Show two neighboring atoms" : "Hide the neighboring atoms";
+    time = still ? 1.4 : 0;   // a still picture shows the wave on its way
+  });
+
+  // Dragging moves the electron or tilts the view
+  let tilting = null;         // the latest pointer event, while the reader tilts the view
+
+  // The pointer's place in the electron's upright plane, and whether that is close enough to the atom to grab the electron
+  function locate({ clientX, clientY }) {
+    const box = atomCanvas.getBoundingClientRect();
+    return { x: clientX - box.left - box.width / 2, y: (box.top + box.height / 2 - clientY) / Math.cos(pitch) };
+  }
+  const onAtom = p => [electron, { x: 0, y: 0 }].some(({ x, y }) => Math.hypot(p.x - x, (p.y - y) * Math.cos(pitch)) < 40);
+  const showCursor = p => { atomCanvas.style.cursor = held || tilting ? "grabbing" : onAtom(p) ? "grab" : "ns-resize"; };
+
+  atomCanvas.addEventListener("pointerdown", event => {
+    if (event.button !== 0) return;
+    const p = locate(event);
+    if (onAtom(p)) held = p;
+    else if (event.pointerType !== "touch") tilting = event;   // a finger scrolls the page instead
+    showCursor(p);
+    atomCanvas.setPointerCapture(event.pointerId);
+  });
+  atomCanvas.addEventListener("pointermove", event => {
+    if (tilting) {
+      pitch = Math.min(1.3, Math.max(0.25, pitch + 0.006 * (event.clientY - tilting.clientY)));
+      tilting = event;
+    }
+    const p = locate(event);
+    if (held) held = p;
+    showCursor(p);
+  });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(type => atomCanvas.addEventListener(type, event => {
+    held = tilting = null;
+    if (still) settle();
+    showCursor(locate(event));
+  }));
+  // a finger on the atom moves the electron instead of scrolling the page
+  atomCanvas.addEventListener("touchstart", event => {
+    if (onAtom(locate(event.touches[0]))) event.preventDefault();
+  }, { passive: false });
+
+  let frame = requestAnimationFrame(tick);   // one picture even before the widget is on screen, for example to print
+  let last = 0;
+  let owed = 0;               // seconds by which the simulation is behind
+  function tick(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    if (!still) time += dt;
+    if (!still || held) {     // with reduced motion, the electron moves only while the reader holds it
+      for (owed += dt; owed > STEP / 4; owed -= STEP) step();   // the slack keeps the pace even on 60 and 120 Hz screens
+    }
+    drawSingleAtom();
+    if (!neighbors.hidden) drawNeighbors();
+    frame = requestAnimationFrame(tick);
+  }
+  // Runs only while the widget is on screen
+  new IntersectionObserver(entries => {
+    cancelAnimationFrame(frame);
+    if (entries.at(-1).isIntersecting) frame = requestAnimationFrame(tick);
+  }).observe(root);
+})();
+</script>
+{% endif %}
