@@ -31,9 +31,9 @@ But that's a hint for another blog post.
 
 ### What's up with the hot box?
 
-[ Ludi ]: #
 
-So we hinted at a hot box emitting light.
+Let's talk about a hot box emitting light.
+It's the thing that flung open the door for quantum mechanics.
 In order to understand that, we first have to understand how temperature interacts with atoms and their components and how this is tied to electromagnetic radiation.
 
 Thermal energy (and thus temperature by extension) the random motion of the matter itself, mostly atoms vibrating and bumping into each other, plus free electrons darting about in metals.
@@ -93,7 +93,7 @@ Parallel to a DJ, there are also visual artists (VJ's) doing visuals to support 
 Starting in my third undergraduate semester as a assistant teacher for my program's Signals & Systems lecture, I noticed how even VJ's in techno clubs use signal processing to create stunning visuals.
 The animation above reminds me of that.
 
-But where does the 'eventually' come from?
+But why does it take the hot box a while until the wave stands still?
 Our second wall starts out cold and keeps quite a bit of the energy for itself, so the returning wave is weaker than the outgoing one and the sum still travels a bit.
 Only when both walls are equally warm does each wall give back as much as it takes in, and there is no net flow of energy in either direction.
 
@@ -103,7 +103,7 @@ Their fixed points stay put though, because those are dictated by the walls.
 
 ### From travelling waves to oscillators
 
-The animations above mostly served the purpose of creating some intuition as to what happens when we heat up a box (without Schroedingers cat) and how a heated wall
+The animations above mostly served the purpose of creating some intuition as to what happens when we heat up a box (without Schroedingers cat because otherwise we'd have PETA on our asses) and how a heated wall
 dispenses electromagnetic radiation due to the electrons moving.
 We'll now switch over to the walls being perfect conductors which metals are to a sufficient extent for all intents and purposes.
 That has the implication that since the electrons can move very, very freely through the metal.
@@ -120,8 +120,10 @@ The boundary conditions are therefore
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
+\begin{align*}
 \mathcal E(0,t)=\mathcal E(L,t)=0
 \qquad\text{for every }t.
+\end{align*}
 $$
 </div>
 
@@ -168,6 +170,7 @@ Thus
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
+\begin{align*}
 k_nL=n\pi,
 \qquad
 k_n=\frac{n\pi}{L},
@@ -176,6 +179,7 @@ k_n=\frac{n\pi}{L},
 \qquad
 \nu_n=\frac{nc}{2L},
 \qquad n=1,2,3,\ldots
+\end{align*}
 $$
 </div>
 
@@ -475,9 +479,11 @@ Since $\omega_n=ck_n$, and dropping the subscript now that we are looking at one
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
+\begin{align*}
 \ddot q+\omega^2q=0,
 \qquad
 q(t)=Q\cos(\omega t+\phi).
+\end{align*}
 $$
 </div>
 
@@ -486,13 +492,13 @@ There is no literal mass bouncing around inside the cavity: the oscillator coord
 
 What energy does this oscillator store?
 Electromagnetic energy is quadratic in the electric and magnetic fields.
-Integrating those contributions over the cavity and absorbing the mode's normalization into $q$ and its conjugate momentum $p=\dot q$ gives
+Integrating those contributions over the cavity and absorbing the mode's normalization, which includes a factor $1/\omega$, into $q$ and its conjugate momentum $p=\dot q$ gives
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
-\boxed{
+\begin{align*}
 E_\nu(q,p)=\frac12p^2+\frac12\omega^2q^2.
-}
+\end{align*}
 $$
 </div>
 
@@ -512,7 +518,7 @@ H(q,p)
 $$
 </div>
 
-The normalization of the field mode absorbs its effective mass into $q$ and $p$, which sets $m=1$ and turns this Hamiltonian into equation (4).
+The normalization of the field mode absorbs its effective mass into $q$ and $p$, which sets $m=1$ and turns this Hamiltonian into the energy $E_\nu(q,p)$ from above.
 Here $q$ is a **generalized position**: it measures the amplitude of the electromagnetic mode rather than the location of a physical object.
 Its conjugate momentum is $p=\dot q$ in this normalization.
 
@@ -540,7 +546,7 @@ p,
 $$
 </div>
 
-Rearranging the final line gives $\ddot q+\omega^2q=0$, so the Hamiltonian in equation (4) produces exactly the oscillator dynamics in equation (3).
+Rearranging the final line gives $\ddot q+\omega^2q=0$, so this Hamiltonian produces exactly the oscillator dynamics we found from the wave equation.
 
 The two terms describe the exchange between the magnetic and electric contributions to the mode's energy, just as a mechanical oscillator exchanges kinetic and potential energy.
 When the electric field passes through zero, the mode's energy has not disappeared: it is stored in the magnetic field.
@@ -551,7 +557,7 @@ In classical physics, $Q$ can vary continuously, so the mode can store any nonne
 **Discrete allowed frequencies do not imply discrete allowed energies.**
 That second kind of discreteness will be Planck's step.
 
-### Classical equipartition pays every mode, and the bill diverges
+### A looming catastrophe of ultraviolet proportions ...
 
 Until now we treated the walls as perfect mirrors because that made the allowed standing waves easy to find.
 Real walls also absorb and emit a little light.
@@ -582,9 +588,11 @@ Reading off their variances gives
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
+\begin{align*}
 \mathbb{V}[p] = \mathbb{E}[p^2]=k_BT,
 \qquad
 \mathbb{V}[q] = \mathbb{E}[q^2]=\frac{k_BT}{\omega^2}.
+\end{align*}
 $$
 </div>
 
@@ -594,7 +602,7 @@ Since $p=\dot q$, it is large when the mode amplitude is changing quickly.
 For our electromagnetic mode, this term tracks the energy stored in the magnetic field.
 
 The second piece, $\frac12\omega^2q^2$, is the position or potential-like part.
-It is large when the electric-field amplitude $q$ is far from zero.
+It is large when the electric field, whose amplitude is proportional to $\omega q$, is far from zero.
 At a turning point, $q$ is largest and $p=0$, so the energy sits entirely in this piece.
 A quarter-period later, $q=0$ and $p$ is largest, so the same energy has moved into the momentum piece.
 
@@ -622,7 +630,7 @@ Each quadratic degree of freedom receives $\frac12k_BT$, so one electromagnetic 
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
-\begin{aligned}
+\begin{align*}
 \mathbb{E}_{\text{classical}}[E_\nu]
 &=
 \mathbb{E}\left[
@@ -641,7 +649,7 @@ $$
 \\
 &=
 k_BT.
-\end{aligned}
+\end{align*}
 $$
 </div>
 
@@ -649,9 +657,9 @@ What's interesting is that this is independent of the original frequency of the 
 This is also known as the equipartition principle.
 It means that energy is distributed equally on average, not that every snapshot is perfectly even.
 A temporary fluctuation can put more energy into one mode, but no mode keeps that advantage over time.
-A high-frequency mode does fluctuate with a smaller amplitude, since $\mathbb{E}[q^2]\propto 1/\omega^2$, but its restoring force is larger by exactly the compensating factor $\omega^2$.
+The coordinate $q$ of a high-frequency mode does fluctuate less, since $\mathbb{E}[q^2]\propto 1/\omega^2$, but its restoring force is larger by exactly the compensating factor $\omega^2$.
 Classical equipartition therefore pays every mode the same average wage $k_BT$, no matter how quickly it oscillates.
-In plain English, every mode receives the same average energy even though the waves do not all swing with the same amplitude.
+In plain English, every mode receives the same average energy, and the electric field of every mode swings equally far on average.
 
 So what does that mean for our box?
 The distance between the walls selects which frequencies are allowed, namely $\nu_n = n c / 2L$, but while there is a lowest one, there is no highest one.
@@ -720,40 +728,6 @@ Each individual payment is finite.
 The problem appears when classical electromagnetism lets us remove the cutoff and take $N\rightarrow\infty$.
 It is like paying \\$1 into infinitely many accounts.
 
-In three dimensions the divergence is even faster because the number of available electromagnetic modes grows with frequency.
-Including the two polarizations, the number of modes in the interval from $\nu$ to $\nu+d\nu$ is
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-\begin{align*}
-g(\nu)d\nu
-&=
-\frac{8\pi V\nu^2}{c^3}d\nu.
-\end{align*}
-$$
-</div>
-
-If we only count frequencies up to some temporary cutoff $\nu_{\max}$, equipartition predicts
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-\begin{align*}
-U(\nu_{\max})
-&=
-\int_0^{\nu_{\max}}
-\underbrace{k_BT}_{\text{energy per mode}}
-\underbrace{\frac{8\pi V\nu^2}{c^3}}_{\text{modes per frequency}}
-d\nu
-\\
-&=
-\frac{8\pi Vk_BT}{3c^3}\nu_{\max}^3
-\\
-&\xrightarrow{\nu_{\max}\rightarrow\infty}
-\infty.
-\end{align*}
-$$
-</div>
-
 So what role does the heat bath play?
 It fixes the temperature $T$ while we ask what thermal equilibrium should look like.
 For every finite cutoff, the bath would only have to supply a finite energy.
@@ -761,49 +735,20 @@ But as we count more of the modes that classical theory already contains, the re
 Maintaining the same nonzero temperature after removing the cutoff would therefore require the idealized bath to supply unlimited energy.
 
 A real heat bath cannot do that, of course.
-The conclusion is not that a real box literally fills with infinite energy.
-The conclusion is that classical electromagnetism and equipartition cannot produce a finite thermal equilibrium at nonzero temperature.
-That failure is the actual catastrophe.
+The conclusion is not that a real box literally fills with infinite energy but that classical electromagnetism and equipartition cannot produce a finite thermal equilibrium at nonzero temperature.
 
 {% include_relative html/2026-11-01-QuantumPhysics.html widget="equipartition-modes" %}
 
-The resulting Rayleigh-Jeans spectrum therefore grows as $\nu^2$: higher-frequency intervals contain more modes, while classical equipartition still assigns $k_BT$ to each one.
+In essence, we had no constraint on how much energy could be added to higher frequency waves but we'd give every frequency the same $k_B T$ energy, resulting in infinite energy in our infinite frequencies.
+This not only didn't make any real sense but could also be seen in the spectrum of the light coming out of a hot box where the energy for higher frequencies slowly dropped off instead of increasing infinitely.
+Unlike bitcoin in 2026, this seemed like an infinite ~~money~~ energy glitch.
 Ehrenfest later gave this failure its memorable name: the **ultraviolet catastrophe**.
 
 {% include_relative html/2026-11-01-QuantumPhysics.html widget="uv-spectrum" %}
 
-This is not the sort of disagreement one repairs with a missing factor of $2$ or $\pi$.
-The measured spectrum contains a temperature-dependent crossover: above some frequency, thermal excitation becomes increasingly unlikely.
-Classical electromagnetism plus equipartition has no way to construct such a frequency scale from $c$, $k_B$, and $T$.
-Nothing in the theory tells a mode that it has become too expensive to excite.
+Well, that's awkward. "What to do?" asked a German dude in Berlin in the fall of 1900.
 
-Planck's constant $h$ provides the missing exchange rate.
-It turns a frequency into an energy through $h\nu$, which can then be compared with the thermal scale $k_BT$.
-Historically, however, Planck did not start by declaring that energy equals $h\nu$ and working forward.
-He first found a formula that fit the spectrum and then worked backwards to the entropy that could produce it.
-
-### Part 2: Planck makes the energy countable
-
-The modern derivation starts with the energy levels
-
-<div style="overflow-x: auto; overflow-y: hidden;">
-$$
-\begin{align*}
-E_n
-&=
-nh\nu,
-\qquad
-n=0,1,2,\ldots
-\end{align*}
-$$
-</div>
-
-and then plugs them into a partition function.
-This route is short and we will take it below.
-But Planck travelled in the other direction.
-He had found a radiation law that matched the measurements and now needed an entropy that could produce it.
-
-#### Planck reluctantly starts counting
+### Counting things makes stuff easier, said Planck
 
 Planck modelled the matter in the cavity walls as tiny charged oscillators, which he called resonators.
 A resonator at frequency $\nu$ exchanges energy with radiation at the same frequency.
@@ -886,14 +831,15 @@ where $p_i\in\\{0,1,2,\ldots\\}$ and $P=\sum_{i=1}^{N}p_i$.
 
 Instead of arbitrary real-valued energies, our microscopic states are now integer tuples $(p_1,\ldots,p_N)$ whose entries add up to $P$.
 Planck introduced the counting trick of dealing with packets of energy to just get the entropy working.
-Two discrete things should not be mixed up here: we do have discrete number of nodes/oscillators as they are defined by the total length of the box, but the energy was continuous so far and we now expressed it as a sum over all oscillators with each oscillator having a number $p_i$ of energy packets.
+Two discrete things should not be mixed up here: the box only allows discrete mode frequencies, and the wall holds a discrete number $N$ of resonators at each such frequency.
+The energy however was continuous so far, and only now does each resonator get a whole number $p_i$ of energy packets.
 
 The consequence is that we now have a finite and discrete number of energy packets $\varepsilon$ that we can distribute over our finite resonators $i$.
 Fortunately for us, how many combinations there are to distribute some number $k$ over locations $n$ can be nicely computed by the binomial coefficient.
 The binomial coefficient $\binom{n}{k}=\frac{n!}{k!(n-k)!}$ counts in how many ways we can pick $k$ out of $n$ positions.
 So all we have to do is write every tuple as a row of positions.
 
-Every log has $P$ packets and $N-1$ moves, so it is $P+N-1$ entries long.
+Such a row holds the $P$ packets and, to separate the $N$ resonators from each other, $N-1$ dividers, so it is $P+N-1$ entries long.
 And as soon as we know which $P$ of these entries are packets, we know the whole tuple.
 Counting tuples is therefore the same as picking $P$ out of $P+N-1$ positions,
 
@@ -910,7 +856,7 @@ W
 $$
 </div>
 
-For our tiny wall this gives $\binom{4}{2}=6$ different ways to hand out two packets.
+For a tiny wall with $N=3$ resonators and $P=2$ packets this gives $\binom{4}{2}=6$ different ways to hand out two packets.
 
 <details markdown="1" style="margin: 1.25em 0; padding: 0.75em 1em; border: 1px solid #dce5e9; border-radius: 6px;">
 <summary><strong>Derivation: why $P+N-1$?</strong></summary>
@@ -954,9 +900,6 @@ The places in the line on the other hand are each used exactly once.
 
 </details>
 
-The widget below lets you play with exactly these assignments.
-Every red dot is one packet $\varepsilon$, every oscillator is one slot, and moving the dots changes $(p_1,\ldots,p_N)$ while keeping $P$ fixed.
-
 Boltzmann now tells us to take the logarithm of this count,
 
 <div style="overflow-x: auto; overflow-y: hidden;">
@@ -978,25 +921,23 @@ This gives
 
 <div style="overflow-x: auto; overflow-y: hidden;">
 $$
-\begin{align}
+\begin{align*}
 \frac{S_N}{k_B}
 &=
 \color{blue}{\ln(P+N-1)!}
 -\color{red}{\ln P!}
 -\color{green}{\ln(N-1)!}
-\notag
 \\
 &\approx
 \color{blue}{\left[(P+N)\ln(P+N)\cancel{-(P+N)}\right]}
 -\color{red}{\left[P\ln P\cancel{-P}\right]}
 -\color{green}{\left[N\ln N \cancel{-N}\right]}
-\notag
 \\
 &=
 \color{blue}{(P+N)\ln(P+N)}
 -\color{red}{P\ln P}
 -\color{green}{N\ln N}.
-\end{align}
+\end{align*}
 $$
 </div>
 
@@ -1427,10 +1368,17 @@ Every extra packet makes a state less likely by the same factor $q$.
 The chance of holding at least one packet is $1-P(p=0)=q$.
 For $h\nu=0.1\,k_BT$ that is about $0.9$, for $h\nu=k_BT$ about $0.37$ and for $h\nu=10\,k_BT$ a measly $0.000045$.
 
-Planck presented this argument on 14 December 1900.
+Planck presented his counting argument on 14 December 1900.
 He had quantized the energy exchanged by his material resonators with the field.
 He had not yet claimed that freely travelling light consists of localized particles.
 Einstein's light quantum and the later photon interpretation were still ahead.
+
+So let's see how Planck's packets fare against the classical prediction and the observed spectrum.
+
+{% include_relative html/2026-11-01-QuantumPhysics.html widget="uv-spectrum-planck" %}
+
+Hallejulia, Christmas was saved in 1900!
+Also, physics of tiny things would be completely turned on its head for the next 30 years.
 
 #### The modern shortcut
 
@@ -1558,6 +1506,6 @@ At low frequencies it reduces to Rayleigh-Jeans.
 At high frequencies the exponential suppression beats the $\nu^2$ growth in the number of modes, the spectrum turns over, and the total energy stays finite.
 
 Classical physics allowed every mode to draw energy from a continuum.
-Planck made the smallest possible change to that picture: the mode can only receive an integer number of packets, and each packet costs $h\nu$.
+Planck made a small change to the resonators in the wall which, carried over to the field modes, reads: a mode can only receive an integer number of packets, and each packet costs $h\nu$.
 The higher the frequency, the higher the entrance fee.
 That finally stops the infinite energy bill.
