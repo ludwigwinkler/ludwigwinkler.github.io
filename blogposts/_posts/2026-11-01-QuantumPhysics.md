@@ -1377,7 +1377,7 @@ So let's see how Planck's packets fare against the classical prediction and the 
 
 {% include_relative html/2026-11-01-QuantumPhysics.html widget="uv-spectrum-planck" %}
 
-Hallejulia, Christmas was saved in 1900!
+Hallejulia, Christmas for the year 1900 was saved by giving an explanation for the ultraviolet catastrophe!
 Also, physics of tiny things would be completely turned on its head for the next 30 years.
 
 #### The modern shortcut
