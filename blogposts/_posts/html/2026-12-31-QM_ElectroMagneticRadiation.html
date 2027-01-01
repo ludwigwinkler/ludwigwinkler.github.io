@@ -1,0 +1,186 @@
+{% if include.widget == 'clock' %}
+<style>
+#main .sr-demo {margin: 28px 0; padding: 14px; border: 1px solid #dce5e9; border-radius: 12px; background: white; color: #243340; font: 14px/1.5 'Helvetica Neue', Arial, sans-serif; text-align:left}
+.sr-demo canvas {display:block; width:100%; background:#0b1220; border-radius:8px; margin:10px 0}
+.sr-demo .sr-controls {display:flex; align-items:center; flex-wrap:wrap; gap:7px}
+.sr-demo .sr-title {flex:1; font-size:16px; font-weight:700; min-width:130px}
+#main .sr-demo button {padding:7px 11px; height:auto; font:600 13px/1.4 'Helvetica Neue',Arial,sans-serif; letter-spacing:0; text-transform:none; border:1px solid #cad6df; border-radius:6px; box-shadow:none; background:white; color:#243340!important; cursor:pointer}
+#main .sr-demo button[aria-pressed=true] {background:#184f68; border-color:#184f68; color:white!important}
+#main .sr-demo button:hover {border-color:#1687a1}
+.sr-demo :focus-visible {outline:3px solid #39a6c2; outline-offset:2px}
+.sr-demo input {flex:1; min-width:80px; width:0; accent-color:#14708a}
+.sr-demo output {font-variant-numeric:tabular-nums; font-weight:600}
+.sr-demo .sr-note {margin-top:9px; color:#485e70}
+</style>
+{% endif %}
+<div class="sr-demo" data-demo="{{ include.widget }}">
+  <div class="sr-controls"><span class="sr-title">{{ include.title }}</span><button type="button" data-pause>Pause</button></div>
+  {% if include.widget == 'clock' %}
+  <div class="sr-controls" style="margin-top:10px" role="group" aria-label="Light-clock reference frame">
+    <button type="button" data-frame="box">Inside the box</button><button type="button" data-frame="lab">Outside the box</button>
+  </div>
+  {% elsif include.widget == 'wire' %}
+  <div class="sr-controls" style="margin-top:10px" role="group" aria-label="Observer">
+    <button type="button" data-frame="lab">Lab view</button><button type="button" data-frame="electron">Outside electron’s view</button>
+  </div>
+  {% endif %}
+  <canvas role="img" aria-label="{{ include.title }}" style="height:{{ include.height }}px"></canvas>
+  <div class="sr-controls">
+  {% if include.widget == 'wire' %}
+    Outside electron:
+    <button type="button" data-motion="0">At rest</button><button type="button" data-motion="1">With the flow →</button><button type="button" data-motion="-1">Against it ←</button>
+  {% else %}
+    Speed <input aria-label="{{ include.title }} speed in units of c" type="range" min="0" max="0.9" step="0.01" value="0.6"><output></output>
+  {% endif %}
+  </div>
+  <div class="sr-note" aria-live="polite"></div>
+</div>
+{% if include.widget == 'wire' %}
+<script>
+(() => {
+  const gold='#ffbf69', blue='#80bcff', red='#ff9079', white='#edf4ff', muted='#a2b4ca', grid='#2a3b52';
+  for (const root of document.querySelectorAll('.sr-demo')) {
+    const kind=root.dataset.demo, canvas=root.querySelector('canvas'), ctx=canvas.getContext('2d');
+    const note=root.querySelector('.sr-note'), slider=root.querySelector('input'), pause=root.querySelector('[data-pause]');
+    let t=0, last=0, frame='lab', motion=0, paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let W,H;
+    function line(x,y,X,Y,color,width=1) {
+      ctx.strokeStyle=color; ctx.lineWidth=width; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(X,Y); ctx.stroke();
+    }
+    function text(s,x,y,color=white,align='left') {
+      ctx.fillStyle=color; ctx.font='13px Helvetica Neue, Arial, sans-serif'; ctx.textAlign=align; ctx.fillText(s,x,y);
+    }
+    function dot(x,y,color,r) {
+      ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x,y,r,0,2*Math.PI); ctx.fill();
+    }
+    function draw() {
+      ctx.clearRect(0,0,W,H);
+      const b=slider ? +slider.value : .6, g=1/Math.sqrt(1-b*b), mid=W/2;
+      if(kind==='clock') {
+        // In either frame light travels one mirror gap per unit of t.
+        const inside=frame==='box', top=66;
+        const gap=Math.min(128,Math.max(48,(W-84)*.55)), span=Math.max(1,W-84);
+        const distance=b*gap*t, drift=distance%span;
+        const x=inside||!b?mid:42+drift;
+        const factor=inside?1:g, phase=t/factor;
+        const y=p=>top+gap*Math.abs(1-p%2);
+        text(inside?'Riding with the box':'Watching from the lab',14,26);
+        text(Math.floor(phase)+' crossings',W-14,26,muted,'right');
+
+        const floor=H-42, spacing=240, shift=inside?distance%spacing:0;
+        line(0,floor,W,floor,muted);
+        for(let a=24-shift;a<W;a+=spacing) {
+          // Table, stool and microscope, all anchored to the lab floor.
+          line(a,floor-43,a+92,floor-43,muted,3);
+          for(const leg of [a+7,a+85]) line(leg,floor-43,leg,floor,muted,2);
+          line(a+108,floor-23,a+136,floor-23,muted,3);
+          line(a+112,floor-23,a+109,floor,muted,2);
+          line(a+132,floor-23,a+136,floor,muted,2);
+          line(a+39,floor-46,a+67,floor-46,muted,3);
+          line(a+62,floor-46,a+66,floor-64,muted,3);
+          line(a+66,floor-64,a+55,floor-73,muted,3);
+          line(a+56,floor-76,a+47,floor-63,muted,5);
+          line(a+42,floor-57,a+57,floor-57,muted,2);
+        }
+        text(inside&&b?'Lab slides left':'Lab at rest',14,H-14,muted);
+
+        ctx.strokeStyle=blue; ctx.lineWidth=1;
+        ctx.strokeRect(x-35,top-9,70,gap+18);
+        const horizontalStep=inside?0:b*gap*g;
+        const start=horizontalStep?Math.max(0,phase-drift/horizontalStep,phase-3):Math.max(0,phase-2);
+        for(let p=start;p<phase;) {
+          const end=Math.min(phase,Math.floor(p)+1);
+          const X=n=>x-(phase-n)*horizontalStep;
+          line(X(p),y(p),X(end),y(end),gold,2); p=end;
+        }
+        for(const h of [top,top+gap]) line(x-24,h,x+24,h,white,4);
+        dot(x,y(phase),gold,5);
+      } else if(kind==='ruler') {
+        const L=W-50;
+        for(const moving of [false,true]) {
+          const y=moving?167:57, length=moving?L/g:L;
+          const x=25+(moving?(L-length)*((t*b*.42)%1):0);
+          text(moving?'Moving ruler':'Ruler at rest',14,y-27);
+          text((length/L*100).toFixed(1)+' cm',W-14,y-27,gold,'right');
+          ctx.fillStyle='#19334d'; ctx.fillRect(x,y,length,34);
+          for(let i=0;i<=20;i++) {
+            const X=x+i*length/20; line(X,y,X,y+(i%5?9:20),blue,1.5);
+            if(i%5===0) dot(X,y+29,gold,3);
+          }
+          line(25,y+46,W-25,y+46,grid,2);
+          for(const X of [25,W-25]) line(X,y+41,X,y+51,muted);
+        }
+      } else {
+        // Speeds in units of c. The two rows have equal lab spacing.
+        const u=motion*b, own=frame==='electron', boost=own?u:0, G=1/Math.sqrt(1-boost*boost);
+        const spacing=Math.min(52,W/6), scale=spacing*1.6;
+        function row(y,v,color,sign,label) {
+          const speed=(v-boost)/(1-v*boost), step=spacing/(G*(1-v*boost));
+          text(label,13,y-23,color); text(Math.abs(speed)<.001?'at rest':(speed>0?'→ ':'← ')+Math.abs(speed).toFixed(2)+' c',W-13,y-23,muted,'right');
+          line(0,y,W,y,grid);
+          for(let x=mid+speed*scale*t%step-Math.ceil(W/step)*step;x<W+10;x+=step) {
+            dot(x,y,color,9); text(sign,x,y+4,'#0b1220','center');
+          }
+        }
+        row(51,0,red,'+','Positive ions'); row(111,b,blue,'−','Wire electrons');
+        const x=mid+(own?0:u*scale*t%(W-52));
+        const X=26+((x-26)%(W-52)+W-52)%(W-52);
+        dot(X,200,white,10); text('−',X,204,'#0b1220','center');
+        if(motion) {
+          const tip=200-42*motion*G;
+          line(X,200-13*motion,X,tip,gold,3);
+          for(const dx of [-5,5]) line(X,tip,X+dx,tip+8*motion,gold,3);
+        }
+        line(12,267,W-12,267,grid);
+        text(motion?(own?'Electric force':'Magnetic force'):'No net force',13,293,gold);
+        text(motion===1?'↑ Towards wire':motion===-1?'↓ Away from wire':'Forces cancel',W-13,293,white,'right');
+      }
+    }
+    function update() {
+      pause.textContent=paused?'Play':'Pause';
+      if(slider) {
+        const b=+slider.value, g=1/Math.sqrt(1-b*b);
+        root.querySelector('output').textContent=b.toFixed(2)+' c';
+        if(kind==='clock') {
+          for(const el of root.querySelectorAll('[data-frame]')) el.setAttribute('aria-pressed',String(el.dataset.frame===frame));
+          note.textContent=frame==='box'
+            ? 'Ride with the mirrors: the light bounces straight up and down while the lab floor slides past.'
+            : `Watch from the lab: one crossing takes ${g.toFixed(2)} times as long as it does inside the box. The light travels at c in either view.`;
+        } else {
+          note.textContent=`The same five marks now span ${(100/g).toFixed(1)} cm in the lab. The grey line measures one metre.`;
+        }
+      } else {
+        for(const el of root.querySelectorAll('[data-frame], [data-motion]')) el.setAttribute('aria-pressed',String(el.dataset.frame===frame || el.dataset.motion===String(motion)));
+        note.textContent=!motion?'The ions attract the outside electron just as strongly as the wire electrons repel it.':frame==='lab'?'The rows still have equal spacing. The moving electron feels a magnetic force. Switch to its view to see why.':motion===1?'The wire electrons now stand still. The ions are closer together, so the wire is positively charged and attracts the electron.':'The wire electrons are closer together than the ions. The wire is negatively charged and repels the electron.';
+      }
+      draw();
+    }
+    root.addEventListener('click',e=>{
+      const d=e.target.dataset;
+      if('pause' in d) paused=!paused;
+      else if('frame' in d) {
+        if(kind==='clock' && frame!==d.frame) {
+          // Keep the pulse at the same point in its bounce when switching views.
+          const rate=Math.sqrt(1-slider.value**2);
+          t=frame==='lab'?t*rate:t/rate;
+        }
+        frame=d.frame;
+      }
+      else if('motion' in d) motion=Number(d.motion);
+      else return;
+      update();
+    });
+    if(slider) slider.oninput=()=>{t=0; update();};
+    new ResizeObserver(()=>{
+      W=canvas.clientWidth; H=canvas.clientHeight; const d=devicePixelRatio||1;
+      canvas.width=W*d; canvas.height=H*d; ctx.setTransform(d,0,0,d,0,0); update();
+    }).observe(canvas);
+    function tick(now) {
+      if(!paused && W && last) {t+=Math.min(.05,(now-last)/1000); draw();}
+      last=now; requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+{% endif %}
