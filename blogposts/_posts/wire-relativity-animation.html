@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The wire, seen by the moving electron</title>
+<style>
+body{margin:0;background:#0f1417;color:#e9e4d8;font:17px/1.55 Georgia,serif}
+.w{max-width:640px;margin:0 auto;padding:14px}
+h1{font-size:23px;font-weight:500;margin:6px 0 10px}
+canvas{display:block;width:100%;background:#172026;border-radius:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{font:14px monospace;background:#172026;color:#e9e4d8;border:1px solid #2b3942;border-radius:6px;padding:9px 12px}
+button:disabled{opacity:.3}button.on{border-color:#f2b84b;color:#f2b84b}
+p{margin:8px 0}.small{font-size:14px;color:#87909a}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>Why moving away or toward pushes along the wire</h1>
+<p class="small">The egg shape around a charge shows how strong its field is in each direction. It is strongest sideways to that charge's motion.</p>
+<div class="row"><button id="pa" class="on">you move away</button><button id="pt">you move toward</button></div>
+<canvas id="k" height="430"></canvas>
+<div class="row"><button id="pv">← back</button><button id="nx">next →</button></div>
+<p id="kc"></p>
+<div class="row small">distance of the pair <input type="range" id="pd" min="0.5" max="1.2" step="0.05" value="1"></div>
+<h1 style="margin-top:34px">The wire, seen by the outside electron</h1>
+<div class="row" id="moves"></div>
+<div class="row" id="views"></div>
+<canvas id="c" height="560"></canvas>
+<p id="cap"></p>
+<p class="small">Spokes show one charge's electric field. It is squashed along that charge's motion, so it is stronger sideways. Red is the pull of all ions, blue of all wire electrons, white their sum. Speeds are hugely exaggerated (0.6 c).</p>
+</div>
+<script>
+'use strict';
+const V=0.6,U=0.6,S=56;
+const moves=[['rest','at rest',0,0],['with','with the flow →',U,0],['against','against ←',-U,0],['away','away ↓',0,-U],['toward','toward ↑',0,U]];
+const caps={
+rest:'You do not move. Ions pull, wire electrons push, equally. No force.',
+with:'Ions rush backward and their row squeezes. The wire electrons stand still and their row stretches. More plus per metre: you are pulled toward the wire.',
+against:'The wire electrons rush at you even faster than the ions. Their row squeezes more. More minus per metre: you are pushed away.',
+away:'The wire recedes. Both rows keep their spacing, so it stays neutral. But the electrons now move diagonally, so their squashed fields are tilted. A sideways leftover remains: along the wire, in the flow direction.',
+toward:'The wire approaches. Spacing is unchanged and the wire is neutral. The electrons move diagonally with tilted fields, tilted the other way. The leftover points against the flow.'};
+const labCap='Lab view: ions rest, electrons drift right, equal spacing. No net charge. The lab calls whatever force the outside electron feels "magnetic". Switch to its own view to see the electric cause.';
+let m=moves[1],lab=false,t=0;
+const cv=document.getElementById('c');let x,W,H=560;
+function size(){W=cv.clientWidth;const d=window.devicePixelRatio||1;cv.width=W*d;cv.height=H*d;cv.style.height=H+'px';x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);}
+size();window.addEventListener('resize',size);
+function physics(ux,uy,isLab){
+  const u=Math.hypot(ux,uy),g=1/Math.sqrt(1-u*u);
+  // velocities of ions and wire electrons in the viewer's frame
+  let ion=[0,0],el=[V,0],si=S,se=S;
+  if(!isLab&&u>0){
+    if(ux!==0){ion=[-ux,0];el=[(V-ux)/(1-V*ux),0];si=S/g;se=S/(g*(1-V*ux));}
+    else{ion=[0,-uy];el=[V/g,-uy];}
+  }
+  // force on the outside electron in its own rest frame (units of the rest-state ion pull)
+  const tot=[-g*uy*V, g*ux*V];
+  const fi=[0, uy!==0?1:g];
+  const fe=[tot[0]-fi[0], tot[1]-fi[1]];
+  return{ion,el,si,se,fi,fe,tot,g};
+}
+function arrow(a,b,c,d,col,w){if(Math.hypot(c-a,d-b)<2)return;x.strokeStyle=col;x.fillStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();const k=Math.atan2(d-b,c-a);x.beginPath();x.moveTo(c+4*Math.cos(k),d+4*Math.sin(k));x.lineTo(c-8*Math.cos(k-.5),d-8*Math.sin(k-.5));x.lineTo(c-8*Math.cos(k+.5),d-8*Math.sin(k+.5));x.fill();}
+function text(s,a,b,col,al){x.font='13px monospace';x.fillStyle=col||'#e9e4d8';x.textAlign=al||'left';x.fillText(s,a,b);}
+// field spokes of a uniformly moving charge: rest-frame directions, contracted along the velocity
+function spokes(px,py,v,col){const s=Math.hypot(v[0],v[1]),k=Math.sqrt(1-s*s),nx=s?v[0]/s:1,ny=s?-v[1]/s:0;x.strokeStyle=col;x.lineWidth=1;x.globalAlpha=.65;
+  for(let i=0;i<20;i++){const a=i*Math.PI/10,c=Math.cos(a),d=Math.sin(a);const par=(c*nx+d*ny),ex=c-par*nx+k*par*nx,ey=d-par*ny+k*par*ny,n=Math.hypot(ex,ey);x.beginPath();x.moveTo(px+ex/n*11,py+ey/n*11);x.lineTo(px+ex/n*62,py+ey/n*62);x.stroke();}x.globalAlpha=1;}
+function dot(a,b,col,s){x.fillStyle=col;x.beginPath();x.arc(a,b,9,0,7);x.fill();text(s,a,b+4,'#0f1417','center');}
+function draw(){
+  const [key,,ux,uy]=m,p=physics(ux,uy,lab);x.clearRect(0,0,W,H);
+  const cx=W/2,wy=110,qy=250;
+  // a short looping drift so that approach and recession are visible
+  const ph=(t%1.6)-0.8;const wireShift=(!lab&&uy!==0)?uy*ph*60:0;const qShift=lab?[ux*ph*60,-uy*ph*60]:[0,0];
+  const y0=wy+wireShift;
+  const row=(v,sp,yy,col,sign,spk)=>{const off=((v[0]*120*t)%sp+sp)%sp;let best=null;for(let a=off-sp;a<W+sp;a+=sp){dot(a,yy,col,sign);if(best===null||Math.abs(a-spk)<Math.abs(best-spk))best=a;}spokes(best,yy,v,col);};
+  row(p.ion,p.si,y0-13,'#ef7b5f','+',W*0.27);
+  row(p.el,p.se,y0+13,'#5fc3d6','−',W*0.73);
+  text(lab?'LAB VIEW':"ELECTRON'S OWN VIEW",10,20,'#f2b84b');
+  text('flow →',W-10,20,'#5fc3d6','right');
+  const qx=cx+qShift[0],q=qy+qShift[1];dot(qx,q,'#e9e4d8','−');
+  if(lab){arrow(qx,q,qx+ux*90,q-uy*90,'#93c97b',3);text('velocity',qx+14,q+28,'#93c97b');}
+  else{arrow(qx,q,qx+p.tot[0]*80,q-p.tot[1]*80,'#ffffff',4);}
+  // force ledger
+  const top=330;x.fillStyle='#131a1f';x.fillRect(0,top,W,H-top);
+  if(lab){text('Switch to "its view" for the force ledger.',cx,top+110,'#87909a','center');return;}
+  text('forces on the outside electron',10,top+20,'#87909a');
+  const k=62,ox=cx,oy=top+125;
+  arrow(ox-22,oy,ox-22+p.fi[0]*k,oy-p.fi[1]*k,'#ef7b5f',4);
+  const tipx=ox+22,tipy=oy-p.fi[1]*k;
+  arrow(tipx,tipy,tipx+p.fe[0]*k,tipy-p.fe[1]*k,'#5fc3d6',4);
+  x.setLineDash([3,4]);x.strokeStyle='#87909a';x.lineWidth=1;x.beginPath();x.moveTo(ox-22,oy-p.fi[1]*k);x.lineTo(tipx,tipy);x.stroke();x.setLineDash([]);
+  text('ions',ox-32,oy-20,'#ef7b5f','right');text('electrons',ox+44+Math.max(0,p.fe[0]*k),oy-30,'#5fc3d6');
+  const sx=cx,sy=H-52;x.fillStyle='#87909a';x.beginPath();x.arc(sx,sy,3,0,7);x.fill();
+  arrow(sx,sy,sx+p.tot[0]*80,sy-p.tot[1]*80,'#ffffff',4);
+  const n=Math.hypot(p.tot[0],p.tot[1]);
+  let say='sum: zero';if(n>0.01)say=Math.abs(p.tot[1])>Math.abs(p.tot[0])?(p.tot[1]>0?'sum: TOWARD the wire':'sum: AWAY from the wire'):(p.tot[0]>0?'sum: ALONG the flow →':'sum: AGAINST the flow ←');
+  text(say,cx,H-8,'#ffffff','center');
+}
+function pick(){document.querySelectorAll('#moves button').forEach(b=>b.classList.toggle('on',b.dataset.k===m[0]));document.querySelectorAll('#views button').forEach((b,i)=>b.classList.toggle('on',(i===1)===lab));document.getElementById('cap').textContent=lab?labCap:caps[m[0]];t=0;}
+moves.forEach(mv=>{const b=document.createElement('button');b.textContent=mv[1];b.dataset.k=mv[0];b.onclick=()=>{m=mv;pick();};document.getElementById('moves').appendChild(b);});
+['its view','lab view'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{lab=i===1;pick();};document.getElementById('views').appendChild(b);});
+pick();
+/* pair explainer: rest frame of the outside electron, units c=1, wire distance = 1 */
+const kc=document.getElementById('k');let k2,KW,ks=0,dir=1;
+function ksize(){KW=kc.clientWidth;const d=window.devicePixelRatio||1;kc.width=KW*d;kc.height=430*d;kc.style.height='430px';k2=kc.getContext('2d');k2.setTransform(d,0,0,d,0,0);}
+ksize();window.addEventListener('resize',ksize);
+const gu=1/Math.sqrt(1-U*U);
+// relative field strength of a charge with velocity v, seen along unit vector n (y up)
+function str(v,n){const b2=v[0]*v[0]+v[1]*v[1],cr=b2?(n[0]*v[1]-n[1]*v[0])**2/b2:0;return (1-b2)/Math.pow(1-b2*cr,1.5);}
+function vel(type){return type==='ion'?[0,dir*U]:[V/gu,dir*U];}
+function pairForce(type,side,a){const r=Math.hypot(a,1),n=[-side*a/r,-1/r],f=str(vel(type),n)/(r*r),sg=type==='ion'?-1:1;return[sg*f*n[0],sg*f*n[1]];}
+const ksteps=[
+a=>"Take two ions, mirror images left and right of you. They move straight, so their eggs stand upright. Both pull you equally hard. Their sideways parts cancel.",
+a=>"Now two wire electrons at the same places. They move diagonally, so their eggs are tilted. The line to one electron crosses the fat side of its egg. The line to the other crosses the thin tip.",
+a=>"So one electron pushes you much harder than the other. The two pushes no longer mirror each other, and a sideways part survives: "+(dir>0?"along the flow.":"against the flow."),
+a=>"Every pair along the wire leans the same way, so the sideways parts add up. The up and down parts of all ions and all electrons cancel over the whole wire. What is left points "+(dir>0?"along":"against")+" the flow."];
+function kline(a,b,c,d,col,dash){k2.setLineDash(dash||[]);k2.strokeStyle=col;k2.lineWidth=1;k2.beginPath();k2.moveTo(a,b);k2.lineTo(c,d);k2.stroke();k2.setLineDash([]);}
+function karrow(a,b,c,d,col,w){const save=x;x=k2;arrow(a,b,c,d,col,w);x=save;}
+function ktext(s,a,b,col,al){const save=x;x=k2;text(s,a,b,col,al);x=save;}
+function kdraw(){
+  const a=+document.getElementById('pd').value;k2.clearRect(0,0,KW,430);
+  const cx=KW/2,wy=105,D=Math.min(140,(KW/2-28)/1.2),qy=wy+D,type=ks===0?'ion':'el',col=type==='ion'?'#ef7b5f':'#5fc3d6';
+  kline(0,wy,KW,wy,'#2b3942');
+  [-1,1].forEach(side=>{const px=cx+side*a*D,v=vel(type),R=36;
+    k2.beginPath();for(let i=0;i<=80;i++){const th=i*Math.PI/40,n=[Math.cos(th),Math.sin(th)],r=R*str(v,n);const X=px+r*n[0],Y=wy-r*n[1];i?k2.lineTo(X,Y):k2.moveTo(X,Y);}
+    k2.fillStyle=col+'33';k2.fill();k2.strokeStyle=col;k2.lineWidth=1.5;k2.stroke();
+    kline(px,wy,cx,qy,'#c3beb1',[4,4]);
+    const r=Math.hypot(a,1),n=[-side*a/r,-1/r],L=R*str(v,n);k2.strokeStyle='#ffffff';k2.lineWidth=5;k2.beginPath();k2.moveTo(px,wy);k2.lineTo(px+L*n[0],wy-L*n[1]);k2.stroke();
+    karrow(px,wy,px+v[0]*60,wy-v[1]*60,'#93c97b',2.5);
+    k2.fillStyle=col;k2.beginPath();k2.arc(px,wy,10,0,7);k2.fill();ktext(type==='ion'?'+':'−',px,wy+4,'#0f1417','center');});
+  k2.fillStyle='#e9e4d8';k2.beginPath();k2.arc(cx,qy,10,0,7);k2.fill();ktext('−',cx,qy+4,'#0f1417','center');ktext('you',cx-18,qy+4,'#e9e4d8','right');
+  ktext('green: velocity   white: strength at you',8,16,'#87909a');
+  if(ks===0||ks>=2){const K=75;let sx=0,sy=0;[-1,1].forEach(side=>{const f=pairForce(type,side,a);sx+=f[0];sy+=f[1];karrow(cx,qy,cx+f[0]*K*1.4,qy-f[1]*K*1.4,col,3);});
+    const by=390;ktext('sideways leftover of this pair',cx,by+28,'#87909a','center');kline(cx,by-10,cx,by+10,'#87909a');
+    if(Math.abs(sx)<1e-6)ktext('zero',cx+8,by+4,'#ffffff');else karrow(cx,by,cx+sx*K*1.6,by,'#ffffff',5);}
+}
+function kset(n){ks=Math.max(0,Math.min(3,n));document.getElementById('kc').textContent=(ks+1)+'/4  '+ksteps[ks]();document.getElementById('pv').disabled=ks===0;document.getElementById('nx').disabled=ks===3;document.getElementById('pa').classList.toggle('on',dir>0);document.getElementById('pt').classList.toggle('on',dir<0);}
+document.getElementById('pv').onclick=()=>kset(ks-1);document.getElementById('nx').onclick=()=>kset(ks+1);
+document.getElementById('pa').onclick=()=>{dir=1;kset(ks);};document.getElementById('pt').onclick=()=>{dir=-1;kset(ks);};
+kset(0);
+let last=performance.now();function loop(now){t+=Math.min(.04,(now-last)/1000);last=now;draw();kdraw();requestAnimationFrame(loop);}requestAnimationFrame(loop);
+</script>
+</body>
+</html>

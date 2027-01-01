@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why walking away from a wire pushes you sideways</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Spectral:wght@300;400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+<style>
+:root{--bg:#0f1417;--panel:#172026;--panel2:#1d282f;--line:#2b3942;--ink:#e9e4d8;--ink2:#c3beb1;--mute:#87909a;--E:#f2b84b;--B:#5fc3d6;--F:#ef7b5f;--V:#93c97b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 19px/1.65 'Spectral',Georgia,serif;background-image:radial-gradient(900px 500px at 80% -5%,#1d2b31,transparent 70%)}
+.wrap{max-width:800px;margin:0 auto;padding:0 20px 100px}
+h1,h2{font-family:'Fraunces',Georgia,serif;font-weight:500;line-height:1.15}
+h1{font-size:clamp(36px,7vw,56px);margin:80px 0 14px}
+h2{font-size:30px;margin:0 0 14px}
+.kicker,.tag{font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--E)}
+.kernel{margin:36px 0;padding:24px 28px;border-left:4px solid var(--E);background:var(--panel);border-radius:6px;font-size:22px}
+section{border-top:1px solid var(--line);padding-top:48px;margin-top:56px}
+.widget{margin:28px 0;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.whead{padding:11px 16px;background:var(--panel2);font-family:'Fraunces',serif;font-size:19px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.whead span{font:11px 'IBM Plex Mono',monospace;color:var(--mute);align-self:center}
+canvas{display:block;width:100%}
+.controls{display:flex;flex-wrap:wrap;gap:12px 20px;padding:12px 16px;border-top:1px solid var(--line);font:12px 'IBM Plex Mono',monospace;align-items:center}
+.controls label{display:flex;gap:8px;align-items:center}
+input[type=range]{accent-color:var(--E);width:150px}
+button{font:12px 'IBM Plex Mono',monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:6px 11px;cursor:pointer}
+button:hover{border-color:var(--E)}button:disabled{opacity:.3}
+.stage{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);background:#131a1f;font-size:16px;color:var(--ink2)}
+.stage .cap{flex:1}
+details{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 18px;font-size:17px}
+summary{cursor:pointer;font:12px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:16px}td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="kicker">One picture per idea</div>
+<h1>Why walking away from a wire pushes you sideways</h1>
+<div class="kernel">You are an electron next to a wire and you move straight away. In your view the wire's electrons travel <strong>diagonally</strong>. A moving charge's field is squashed along its travel, so theirs is squashed <strong>at a slant</strong>. A slanted field pushes unevenly left and right. That uneven rest is the force along the wire.</div>
+<p>The page takes these four steps one at a time. The relativity derivations sit in the fold-outs.</p>
+
+<section><h2>1. Why diagonal</h2>
+<p>No relativity needed here. Walk away from a train track. In your view you stand still and the track slides away. A train on the track also rolls right. So it moves away <em>and</em> right at once: diagonally. The ions are the track. The wire's electrons are the train.</p>
+<div class="widget"><div class="whead">1. Follow one ion and one electron <span>you stay put</span></div><canvas id="h" height="340"></canvas>
+<div class="controls"><label>your walking speed <input type="range" id="hu" min="0" max="0.6" step="0.05" value="0.45"><span id="huv"></span></label></div></div>
+<details><summary>The exact velocities</summary><p>You see ions at \((0,u)\) and wire electrons at \((V/\gamma_u,\;u)\), with \(u\) your speed, \(V\) the electron drift and \(\gamma_u = 1/\sqrt{1-u^2/c^2}\). The sideways speed is slightly reduced because of the slow clocks of the fold-out below. The path is diagonal either way.</p></details></section>
+
+<section><h2>2. A moving charge has a figure‑8 field</h2>
+<p>At rest, a charge pushes equally hard in all directions. Set it moving and it pushes <strong>less ahead and behind, more to the sides</strong>. The outline below shows that strength: the further from the charge, the stronger.</p>
+<div class="widget"><div class="whead">2. From round to figure‑8 <span>staged</span></div><canvas id="d" height="360"></canvas>
+<div class="controls"><label>speed v/c <input type="range" id="dv" min="0.1" max="0.9" step="0.05" value="0.8"><span id="dvv"></span></label></div>
+<div class="stage"><button class="prev">←</button><div class="cap"></div><button class="next">Next →</button></div></div>
+<details><summary>Where the two rules come from</summary>
+<p><strong>Moving clocks run slow.</strong> Light bouncing between mirrors must travel a longer slanted path when the clock moves. With \(h\) the mirror distance, \(\tau = h/c\) at rest and \((cT)^2 = h^2+(vT)^2\) moving, so \(T=\gamma\tau\).</p>
+<canvas id="a" height="260"></canvas>
+<p><input type="range" id="av" min="0" max="0.9" step="0.05" value="0.6"> <span id="avv"></span></p>
+<p><strong>Moving things are shorter.</strong> You time a passing rod with one clock: \(L=v\,\Delta t\). Its rider sees your slow clock cross the rest length \(L_0\), so \(\Delta t = L_0/(\gamma v)\). Hence \(L = L_0/\gamma\), along the motion only.</p>
+<p><strong>Field strength follows charge per area.</strong> Charged plates lying along the motion get shorter, so the charge is denser and \(E_\perp'=\gamma E_\perp\). Plates facing the motion only move closer, so \(E_\parallel' = E_\parallel\).</p>
+<canvas id="b" height="290"></canvas>
+<p><button id="bo">plates: along the motion</button> <input type="range" id="bv" min="0" max="0.9" step="0.05" value="0.6"> <span id="bvv"></span></p>
+<p><strong>Together.</strong> With Coulomb constant \(k\), positions squeezed and the sideways part multiplied by \(\gamma\):
+\[\mathbf E = \frac{kq\,\gamma\,(x,\;y)}{(\gamma^2x^2+y^2)^{3/2}}\]
+The field points straight out from the charge. Only its strength depends on direction.</p></details></section>
+
+<section><h2>3. Two motions, one diagonal field</h2>
+<p>The wire's electron has two motions in your view. It drifts <strong>right</strong> at speed \(V\). And because you walk away, it also recedes, <strong>up</strong> on this page, at your walking speed \(w\). Look at each motion alone first, then at both together. The dashed circle is the field of a resting charge, for comparison.</p>
+<div class="widget"><div class="whead">3. Each motion alone, then both <span>speeds are shared</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr">
+<div style="border-right:1px solid var(--line)"><canvas id="j1" height="210"></canvas></div>
+<div><canvas id="j2" height="210"></canvas></div></div>
+<div class="controls" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<label style="flex-wrap:wrap">drift V/c <span id="jxv"></span><input type="range" id="jx" min="0" max="0.8" step="0.05" value="0.7" style="width:100%"></label>
+<label style="flex-wrap:wrap">walking w/c <span id="jyv"></span><input type="range" id="jy" min="0" max="0.65" step="0.05" value="0.55" style="width:100%"></label></div>
+<div style="border-top:1px solid var(--line)"><canvas id="j3" height="340"></canvas></div>
+<div class="controls"><button id="jl">lean: on</button><span id="jc" style="flex:1;min-width:200px"></span></div></div>
+<p><strong>Left: only the drift.</strong> The field is squashed sideways. It is strong above and below.</p>
+<p><strong>Right: only your walking.</strong> The field is squashed up‑down. It is strong left and right.</p>
+<p><strong>Below: both.</strong> Turn the lean off and you see the two squashes stacked. The left and right halves are still mirror images, so there is no diagonal yet. Turn it on and the field tilts.</p>
+<p><strong>Where the lean comes from.</strong> You and someone standing by the wire disagree about what "now" means at different heights. A spot higher up, at your "now", is an <em>earlier</em> moment for them. At that earlier moment the electron was further left. So the higher rows of the pattern sit further left, and the lower rows further right. Set either speed to 0 and the lean disappears: it needs both motions.</p>
+<details><summary>The formulas</summary>
+<p>A point \((a,b)\) of the resting pattern appears at
+\[\Big(\underbrace{\frac{a}{\gamma_V}}_{\text{squash}} - \underbrace{\frac{wV}{c^2}\,b}_{\text{lean}},\;\underbrace{\frac{b}{\gamma_w}}_{\text{squash}}\Big).\]
+The lean contains the product \(wV\).</p>
+<p>The field strength changes along with it. With only the drift, the electron has \(\mathbf E\) and a magnetic field \(B = V E_y/c^2\). Your walking turns that into
+\[E_x' = \gamma_w\Big(E_x - \frac{wV}{c^2}E_y\Big),\qquad E_y' = E_y.\]
+The result is exactly the field of one charge moving with velocity \((V/\gamma_w,\;w)\), squashed once along that slanted line.</p></details></section>
+
+<section><h2>4. Tilted 8s push unevenly</h2>
+<p>Take two charges in the wire, mirror images to your left and right. Start with ions: upright 8s, equal pushes. Switch to electrons: the line to one crosses the fat side of its 8, the line to the other crosses the thin end.</p>
+<div class="widget"><div class="whead">4. A mirror pair <span>your view</span></div><canvas id="e" height="400"></canvas>
+<div class="controls"><button id="et">ions</button><button id="ed">you move: away</button><label>pair distance <input type="range" id="ea" min="0.5" max="1.2" step="0.05" value="1"></label></div></div></section>
+
+<section><h2>5. Add up the whole wire</h2>
+<p>Every pair leans the same way. The up‑down pulls of all ions and electrons cancel. The sideways leftovers add.</p>
+<div class="widget"><div class="whead">5. Running total <span>pairs out to distance A</span></div><canvas id="f" height="260"></canvas>
+<div class="controls"><label>include pairs out to A <input type="range" id="fa" min="0.1" max="12" step="0.1" value="3"></label></div></div>
+<p>In the lab this force is called magnetic: \(q\,\mathbf v\times\mathbf B\). You measure it as \(\gamma_u\) times that, and it is purely electric. Walk toward the wire and the slant flips, so the push reverses.</p></section>
+</div>
+<script>
+'use strict';
+const col={E:'#f2b84b',B:'#5fc3d6',F:'#ef7b5f',V:'#93c97b',ink:'#e9e4d8',mute:'#87909a',line:'#2b3942'};
+const $=i=>document.getElementById(i),g=b=>1/Math.sqrt(1-b*b);
+const C={};
+function ctx(id){const cv=$(id),h=+cv.getAttribute('height'),w=cv.clientWidth,d=window.devicePixelRatio||1;if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=h*d;cv.style.height=h+'px';}const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return{x,w,h};}
+function ln(x,a,b,c,d,co,w){x.strokeStyle=co;x.lineWidth=w||1;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();}
+function ar(x,a,b,c,d,co,w){if(Math.hypot(c-a,d-b)<2)return;ln(x,a,b,c,d,co,w||2);const k=Math.atan2(d-b,c-a);x.fillStyle=co;x.beginPath();x.moveTo(c+3*Math.cos(k),d+3*Math.sin(k));x.lineTo(c-7*Math.cos(k-.5),d-7*Math.sin(k-.5));x.lineTo(c-7*Math.cos(k+.5),d-7*Math.sin(k+.5));x.fill();}
+function tx(x,s,a,b,co,al){x.font="12px monospace";x.fillStyle=co||col.ink;x.textAlign=al||'left';x.fillText(s,a,b);}
+function dot(x,a,b,co,s,r){x.fillStyle=co;x.beginPath();x.arc(a,b,r||9,0,7);x.fill();tx(x,s,a,b+4,'#0f1417','center');}
+let t=0;
+function A(){const{x,w,h}=ctx('a'),v=+$('av').value,G=g(v);$('avv').textContent=v.toFixed(2)+'  γ='+G.toFixed(2);
+ const H=80,cT=(t*90);
+ const clock=(y0,px,label,phase)=>{const tri=phase%2<1?phase%1:1-phase%1;ln(x,px-16,y0,px+16,y0,col.mute,4);ln(x,px-16,y0+H,px+16,y0+H,col.mute,4);dot(x,px,y0+H-tri*H,col.E,'',5);tx(x,label,8,y0-8,col.mute);return tri;};
+ const n0=cT/H,n1=cT/(H*G);clock(28,w/2,'at rest: bounces '+Math.floor(n0%100),n0);
+ const span=w-60,sp=v*G*H,px=30+((n1*sp)%span),y0=160;
+ x.strokeStyle=col.E;x.setLineDash([3,4]);x.beginPath();for(let i=0;i<=60;i++){const n=n1-i/30,X=px-(n1-n)*sp;if(X<20||n<0)break;const tri=n%2<1?n%1:1-n%1;i?x.lineTo(X,y0+H-tri*H):x.moveTo(X,y0+H-tri*H);}x.stroke();x.setLineDash([]);
+ clock(y0,px,'flying past: bounces '+Math.floor(n1%100),n1);}
+let along=true;
+function B(){const{x,w,h}=ctx('b'),v=+$('bv').value,G=g(v),cx=w/2,cy=145,L=Math.min(220,w-80),gap=100;$('bvv').textContent=v.toFixed(2)+'  γ='+G.toFixed(2);
+ if(along){const l=L/G;for(let i=0;i<8;i++){const X=cx-l/2+(i+.5)*l/8;ar(x,X,cy-gap/2,X,cy+gap/2,col.E,1.5);dot(x,X,cy-gap/2,col.F,'+',7);dot(x,X,cy+gap/2,col.B,'−',7);}
+  tx(x,'field across the motion ×'+G.toFixed(2),cx,h-34,col.E,'center');tx(x,'same 8 charges on a shorter plate',cx,h-14,col.mute,'center');}
+ else{const d=gap*1.4/G;for(let i=0;i<8;i++){const Y=cy-gap/2+(i+.5)*gap/8*1;ar(x,cx-d/2,Y,cx+d/2,Y,col.E,1.5);dot(x,cx-d/2,Y,col.F,'+',5);dot(x,cx+d/2,Y,col.B,'−',5);}
+  tx(x,'field along the motion ×1.00',cx,h-34,col.E,'center');tx(x,'only the gap shrinks, spacing unchanged',cx,h-14,col.mute,'center');}
+ if(v>0){ar(x,cx-30,24,cx+30,24,col.V,3);tx(x,'motion',cx+40,28,col.V);}}
+let sd=0;
+const caps=['At rest: field lines leave evenly in all directions. The strength is the same everywhere on a circle.',
+'Rule 1, lengths: squeeze the whole picture along the motion. Lines crowd toward the sides and thin out front and back.',
+'Rule 2, strength: multiply the sideways part of the field by γ. The lines end up straight again, pointing from the charge, and dense at the sides.',
+'Now plot the strength in each direction as a distance from the charge. That outline is the figure-8. The dashed circle is the resting charge.'];
+function D(){const{x,w,h}=ctx('d'),v=+$('dv').value,G=g(v),cx=w/2,cy=180,R=Math.min(130,w/2-20);$('dvv').textContent=v.toFixed(2)+'  γ='+G.toFixed(2);
+ const sx=sd>0?1/G:1;
+ if(sd===1){x.strokeStyle=col.mute;x.beginPath();x.ellipse(cx,cy,R/G,R,0,0,7);x.stroke();}
+ for(let i=0;i<24;i++){const a=i*Math.PI/12,c=Math.cos(a),s=Math.sin(a);let ex=c*sx,ey=s;
+  if(sd===1){ar(x,cx,cy,cx+R*ex,cy-R*ey,col.E,1.2);}
+  else{const n=Math.hypot(ex,ey);x.globalAlpha=sd===3?.3:1;ar(x,cx,cy,cx+R*ex/n,cy-R*ey/n,col.E,1.2);x.globalAlpha=1;}}
+ if(sd===3){const r0=R*.55;x.setLineDash([4,4]);x.strokeStyle=col.mute;x.beginPath();x.arc(cx,cy,r0,0,7);x.stroke();x.setLineDash([]);
+  x.strokeStyle=col.B;x.lineWidth=3;x.beginPath();for(let i=0;i<=120;i++){const a=i*Math.PI/60,r=r0*(1-v*v)/Math.pow(1-v*v*Math.sin(a)**2,1.5);const k=Math.min(r,R*1.3);i?x.lineTo(cx+k*Math.cos(a),cy-k*Math.sin(a)):x.moveTo(cx+k*Math.cos(a),cy-k*Math.sin(a));}x.stroke();}
+ dot(x,cx,cy,col.ink,'+');if(sd>0){ar(x,cx-30,18,cx+30,18,col.V,3);tx(x,'motion',cx+40,22,col.V);}
+ if(sd===3)tx(x,'ahead ×'+(1/G/G).toFixed(2)+'   sideways ×'+G.toFixed(2),cx,h-10,col.B,'center');}
+const U=.6,V=.6,gu=g(U);let ion=true,dir=1;
+function str(v,n){const b2=v[0]*v[0]+v[1]*v[1],cr=(n[0]*v[1]-n[1]*v[0])**2/b2;return(1-b2)/Math.pow(1-b2*cr,1.5);}
+const vel=io=>io?[0,dir*U]:[V/gu,dir*U];
+function force(io,side,a){const r=Math.hypot(a,1),n=[-side*a/r,-1/r],f=str(vel(io),n)/(r*r),s=io?-1:1;return[s*f*n[0],s*f*n[1]];}
+function E(){const{x,w,h}=ctx('e'),a=+$('ea').value,cx=w/2,wy=110,S=Math.min(140,(w/2-28)/1.2),qy=wy+S,co=ion?col.F:col.B;
+ let sx=0;ln(x,0,wy,w,wy,col.line);
+ [-1,1].forEach(side=>{const px=cx+side*a*S,v=vel(ion),R=36;x.beginPath();for(let i=0;i<=90;i++){const q=i*Math.PI/45,n=[Math.cos(q),Math.sin(q)],r=R*str(v,n);i?x.lineTo(px+r*n[0],wy-r*n[1]):x.moveTo(px+r*n[0],wy-r*n[1]);}
+  x.fillStyle=co+'33';x.fill();x.strokeStyle=co;x.lineWidth=1.5;x.stroke();
+  x.setLineDash([4,4]);ln(x,px,wy,cx,qy,col.mute);x.setLineDash([]);
+  const r=Math.hypot(a,1),n=[-side*a/r,-1/r],L=R*str(v,n);ln(x,px,wy,px+L*n[0],wy-L*n[1],'#fff',5);
+  ar(x,px,wy,px+v[0]*55,wy-v[1]*55,col.V,2.5);dot(x,px,wy,co,ion?'+':'−');
+  const f=force(ion,side,a);sx+=f[0];ar(x,cx,qy,cx+f[0]*100,qy-f[1]*100,co,3);});
+ dot(x,cx,qy,col.ink,'−');tx(x,'you',cx-16,qy+4,col.ink,'right');tx(x,'green: velocity   white: strength at you',8,16,col.mute);
+ const by=360;tx(x,'sideways leftover of this pair',cx,by+28,col.mute,'center');ln(x,cx,by-10,cx,by+10,col.mute);
+ if(Math.abs(sx)<1e-6)tx(x,'zero',cx+8,by+4);else ar(x,cx,by,cx+sx*110,by,'#fff',5);}
+function total(Amax){const n=600,da=Amax/n;const out=[];let X=0,Y=0;for(let i=0;i<n;i++){const a=(i+.5)*da;for(const io of[true,false])for(const s of[-1,1]){const f=force(io,s,a);X+=f[0]*da;Y+=f[1]*da;}out.push([a+da/2,X,Y]);}return out;}
+function F(){const{x,w,h}=ctx('f'),Am=+$('fa').value,L=34,R=w-10,y0=150,sc=110;const fx=a=>L+a/12*(R-L),fy=v=>y0-v*sc;
+ ln(x,L,y0,R,y0,col.line);ln(x,L,30,L,h-30,col.line);const lim=2*dir*U*V;x.setLineDash([5,4]);ln(x,L,fy(lim),R,fy(lim),col.mute);x.setLineDash([]);
+ const d=total(Am);[[1,'#ffffff'],[2,col.F]].forEach(([k,co])=>{x.strokeStyle=co;x.lineWidth=2.5;x.beginPath();x.moveTo(fx(0),fy(0));d.forEach(p=>x.lineTo(fx(p[0]),fy(p[k])));x.stroke();});
+ const e=d[d.length-1];tx(x,'sideways: '+e[1].toFixed(2),L+6,18,'#fff');tx(x,'up-down: '+e[2].toFixed(2),w-10,18,col.F,'right');
+ tx(x,'dashed: final value '+lim.toFixed(2),R,fy(lim)+(dir>0?-6:16),col.mute,'right');tx(x,'A →',R,h-12,col.mute,'right');}
+$('bo').onclick=function(){along=!along;this.textContent='plates: '+(along?'along the motion':'facing the motion');};
+$('et').onclick=function(){ion=!ion;this.textContent=ion?'ions':'electrons';};$('et').textContent='ions';
+$('ed').onclick=function(){dir=-dir;this.textContent='you move: '+(dir>0?'away':'toward');};
+(function(){const r=document.querySelector('.stage'),c=r.querySelector('.cap'),p=r.querySelector('.prev'),n=r.querySelector('.next');const set=k=>{sd=Math.max(0,Math.min(3,k));c.textContent=(sd+1)+'/4  '+caps[sd];p.disabled=sd===0;n.disabled=sd===3;};p.onclick=()=>set(sd-1);n.onclick=()=>set(sd+1);set(0);})();
+function H(){const{x,w,h}=ctx('h'),u=+$('hu').value,G=g(u);$('huv').textContent=u.toFixed(2)+' c';
+ const k=(t%3)/3,ty=250,yy=ty-u*260*k,x0=w*.22,x1=w*.55,ex=x1+V/G*w*.45*k;
+ ln(x,0,yy,w,yy,col.line,10);
+ x.setLineDash([5,4]);ln(x,x0,ty,x0,yy,col.F,2);ln(x,x1,ty,ex,yy,col.B,2);x.setLineDash([]);
+ x.globalAlpha=.3;dot(x,x0,ty,col.F,'+');dot(x,x1,ty,col.B,'−');x.globalAlpha=1;
+ dot(x,x0,yy,col.F,'+');dot(x,ex,yy,col.B,'−');dot(x,w/2,305,col.ink,'−');tx(x,'you (always still, in your view)',w/2,332,col.mute,'center');
+ tx(x,'ion',x0,ty+26,col.F,'center');tx(x,'wire electron',x1,ty+26,col.B,'center');tx(x,'faded: where they started',8,16,col.mute);}
+let lean=1,leanTo=1;
+// strength outline: squash by g(V) sideways, g(w) up-down, lean fraction f. n = unit direction, y up
+function sJ(n,V,w,f){const g1=g(V),g2=g(w),k=f*g2*w*V;return g1*g2/Math.pow(g1*g1*(n[0]+k*n[1])**2+g2*g2*n[1]**2,1.5);}
+function panel(id,V,w,f,R,S,title,sub){const{x,w:W,h}=ctx(id),g1=g(V),g2=g(w),vx=V/g2,vy=w,s=Math.hypot(vx,vy);
+ const reach=Math.min(W,h)*.16,ph=(t%3)/3*2-1,cx=W/2+(s?vx/s*ph*reach:0),cy=h/2+4-(s?vy/s*ph*reach:0);
+ const P=(a,b)=>[cx+S*(a/g1-f*w*V*b),cy-S*b/g2];
+ for(let i=-3;i<=3;i++){ln(x,...P(i,-3),...P(i,3),col.line);ln(x,...P(-3,i),...P(3,i),col.line);}
+ if(s){x.setLineDash([2,5]);const q=reach*1.9;ln(x,W/2-vx/s*q,h/2+4+vy/s*q,W/2+vx/s*q,h/2+4-vy/s*q,col.V);x.setLineDash([]);}
+ x.setLineDash([4,4]);x.strokeStyle=col.mute;x.lineWidth=1;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();x.setLineDash([]);
+ x.beginPath();for(let i=0;i<=180;i++){const q=i*Math.PI/90,n=[Math.cos(q),Math.sin(q)],r=R*sJ(n,V,w,f);i?x.lineTo(cx+r*n[0],cy-r*n[1]):x.moveTo(cx+r*n[0],cy-r*n[1]);}
+ x.fillStyle=col.B+'33';x.fill();x.strokeStyle=col.B;x.lineWidth=2.5;x.stroke();
+ ar(x,cx,cy,cx+vx*R*1.7,cy-vy*R*1.7,col.V,3);dot(x,cx,cy,col.B,'−',7);
+ tx(x,title,8,16,col.ink);tx(x,sub,8,h-8,col.mute);}
+function J(){const V=+$('jx').value,w=+$('jy').value;lean+=(leanTo-lean)*.08;if(Math.abs(leanTo-lean)<.002)lean=leanTo;
+ $('jxv').textContent=V.toFixed(2);$('jyv').textContent=w.toFixed(2);
+ panel('j1',V,0,1,32,17,'only drift →',V?'squashed sideways':'at rest: round');
+ panel('j2',0,w,1,32,17,'only walking ↑',w?'squashed up-down':'at rest: round');
+ panel('j3',V,w,lean,54,30,'both together',leanTo?(V&&w?'squash + squash + lean':'one motion only: no lean'):'squash + squash, no lean yet');
+ $('jc').textContent=leanTo?(V&&w?'The true field: tilted.':'Give both motions a speed to see the tilt.'):'Not a real field: the two squashes only, to show what is missing.';}
+$('jl').onclick=function(){leanTo=1-leanTo;this.textContent='lean: '+(leanTo?'on':'off');};
+let last=performance.now();function loop(now){t+=Math.min(.04,(now-last)/1000);last=now;A();B();D();E();F();H();J();requestAnimationFrame(loop);}requestAnimationFrame(loop);
+</script>
+</body>
+</html>
